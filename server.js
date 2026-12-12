@@ -106,7 +106,8 @@ relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
-  .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).trim();
+  .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
+  .replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16))).trim();
 
 // Datas formatadas no servidor (pt-BR, America/Sao_Paulo): o cliente so exibe a string.
 const TZ = 'America/Sao_Paulo';
@@ -257,7 +258,7 @@ async function agenda() {
     if (h && /pm/i.test(h[3] || '') && hh < 12) hh += 12;
     if (h && /am/i.test(h[3] || '') && hh === 12) hh = 0;
     const iso = d[2] + '-' + d[0] + '-' + d[1] + 'T' +
-      String(hh).padStart(2, '0') + ':' + (h ? h[2] : '00') + ':00-05:00';
+      String(hh).padStart(2, '0') + ':' + (h ? h[2] : '00') + ':00Z'; // horario do XML e UTC
     return { title: g('title'), country: g('country'), impact: g('impact'),
              forecast: g('forecast'), previous: g('previous'), date: iso };
   });
