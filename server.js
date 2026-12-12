@@ -30,13 +30,14 @@ input[type=search]{width:100%;background:#0d1117;color:#e6edf3;border:1px solid 
 .linha:hover{color:#f5820b}
 footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
+.cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style></head><body>
-<header><b>PANORAMA CH</b><span id="relogio"></span></header>
+<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
 <div class="grid">
-<section><h2>Manchetes — FinancialJuice</h2>
+<section><h2>Manchetes</h2>
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
 <section><h2>Agenda EUA — alto e médio impacto</h2>
 <input type="search" id="busca-agenda" placeholder="Buscar evento...">
@@ -47,11 +48,11 @@ footer{color:#9fb0c0;margin-top:16px}
 <section><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Fontes públicas gratuitas, com atraso de minutos. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
-<button id="atualizar" onclick="carregar()">Atualizar agora</button> <small id="atualizado"></small></footer>
+<small id="atualizado"></small></footer>
 </main>
 <script>
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tv=s=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(s);
+const tv=s=>'https://www.tradingview.com/symbols/'+s.replace(':','-')+'/';
 const pct=v=>(v>=0?'+':'')+v.toFixed(2).replace('.',',')+'%';
 const cls=v=>v>=0?'pos':'neg';
 function relogio(){const f=z=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:z});
@@ -69,13 +70,13 @@ function renderManchetes(){if(!dados)return;
  const lista=dados.manchetes.filter(m=>filtro==='tudo'||REGRAS[filtro].test(m.titulo));
  document.getElementById('manchetes').innerHTML=lista.length?lista.map(m=>
   '<li><b class="'+m.impacto.toLowerCase()+'">'+m.impacto+'</b> <a href="'+esc(m.link)+'" target="_blank" rel="noopener">'+esc(m.titulo)+'</a> <small>'+
-  new Date(m.hora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small></li>').join('')
+  esc(m.horaFmt)+' · '+esc(m.fonte)+'</small></li>').join('')
   :'<li><small>Nenhuma manchete neste filtro agora.</small></li>';}
 function renderAgenda(){if(!dados)return;
  const q=document.getElementById('busca-agenda').value.toLowerCase();
  const lista=dados.agenda.filter(e=>e.evento.toLowerCase().includes(q));
  document.getElementById('agenda').innerHTML=lista.length?lista.map(e=>
-  '<li><b class="'+(e.impacto==='High'?'alto':'medio')+'">'+(e.hora?new Date(e.hora).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+
+  '<li><b class="'+(e.impacto==='High'?'alto':'medio')+'">'+esc(e.horaFmt)+
   '</b> — '+esc(e.evento)+' <small>previsão '+esc(e.previsao||'-')+' · anterior '+esc(e.anterior||'-')+'</small></li>').join('')
   :'<li><small>Sem evento na fonte para esta busca (fim de semana ou fonte fora do ar). Atualiza sozinho.</small></li>';}
 document.getElementById('busca-agenda').addEventListener('input',renderAgenda);
@@ -104,23 +105,73 @@ relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 
 let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
-  .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+  .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).trim();
 
-async function texto(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+// Datas formatadas no servidor (pt-BR, America/Sao_Paulo): o cliente so exibe a string.
+const TZ = 'America/Sao_Paulo';
+const partes = (d, opts) => Object.fromEntries(
+  new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, ...opts }).formatToParts(d)
+    .map(x => [x.type, x.value]));
+function fmtAgenda(data) {
+  const d = new Date(data); if (isNaN(d)) return '';
+  const p = partes(d, { weekday: 'short', day: '2-digit', month: '2-digit',
+                        hour: '2-digit', minute: '2-digit', hour12: false });
+  return p.weekday.replace(/\.$/, '') + '. ' + p.day + '/' + p.month + ' ' + p.hour + ':' + p.minute;
+}
+function fmtHora(data) {
+  const d = new Date(data); if (isNaN(d)) return '';
+  const p = partes(d, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  const hoje = partes(new Date(), { day: '2-digit', month: '2-digit' });
+  const hora = p.hour + ':' + p.minute;
+  return (p.day === hoje.day && p.month === hoje.month) ? hora : p.day + '/' + p.month + ' ' + hora;
+}
+
+async function texto(url, ms) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(ms || 8000) });
   if (!r.ok) throw new Error(url + ' ' + r.status);
   return r.text();
 }
 
-async function manchetes() {
-  const xml = await texto('https://www.financialjuice.com/feed.ashx?xy=rss');
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 60).map(m => {
-    const b = m[1], g = t => { const x = b.match(new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>')); return x ? strip(x[1]) : ''; };
+const FONTES = [
+  ['FinancialJuice', 'https://www.financialjuice.com/feed.ashx?xy=rss'],
+  ['Investing', 'https://www.investing.com/rss/news_25.rss'],
+  ['CNBC', 'https://www.cnbc.com/id/100003114/device/rss/rss.html'],
+  ['MarketWatch', 'https://feeds.marketwatch.com/marketwatch/topstories/'],
+  ['WSJ', 'https://feeds.a.dj.com/rss/RSSMarketsMain.xml'],
+];
+
+async function manchetesFonte(nome, url) {
+  const xml = await texto(url, 15000);
+  return [...xml.matchAll(/<item[ >]([\s\S]*?)<\/item>/g)].slice(0, 40).map(m => {
+    const b = m[1];
+    const g = tag => { const x = b.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return x ? strip(x[1]) : ''; };
     const titulo = g('title').replace(/^FinancialJuice:\s*/, '');
+    const data = g('pubDate') || g('dc:date') || g('date');
+    const ts = Date.parse(data);
     const impacto = /\bfed\b|fomc|powell|cpi|inflation|payroll|jobs|gdp|rate decision/i.test(titulo) ? 'ALTO'
       : /\$[A-Z]{1,5}\b|earnings|nvidia|apple|microsoft|tesla|amazon|meta|alphabet|broadcom/i.test(titulo) ? 'ACOES' : 'MEDIO';
-    return { titulo, link: g('link'), hora: g('pubDate'), impacto };
-  });
+    return { titulo, link: g('link') || g('guid'), fonte: nome,
+             ts: isNaN(ts) ? 0 : ts, horaFmt: fmtHora(data), impacto };
+  }).filter(m => m.titulo && m.ts && m.ts > Date.now() - 48 * 3600 * 1000);
+}
+
+async function manchetes() {
+  const rs = await Promise.allSettled(FONTES.map(f => manchetesFonte(f[0], f[1])));
+  const todas = rs.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+  if (!todas.length) throw new Error('nenhuma fonte de manchetes respondeu');
+  todas.sort((a, b) => b.ts - a.ts);
+  const vistos = new Set(), out = [];
+  for (const m of todas) {
+    const chave = m.titulo.toLowerCase().replace(/[^a-z0-9 ]/g, '')
+      .split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
+    if (vistos.has(chave) || (m.link && vistos.has(m.link))) continue;
+    vistos.add(chave); if (m.link) vistos.add(m.link);
+    out.push(m);
+    if (out.length >= 80) break;
+  }
+  return out;
 }
 
 async function cotacaoYahoo(simbolo) {
@@ -159,7 +210,7 @@ const JUROS = [
   ['^FVX', 'Juros EUA 5 anos', 'TVC:US05Y', '%'],
   ['^TNX', 'Juros EUA 10 anos', 'TVC:US10Y', '%'],
   ['^TYX', 'Juros EUA 30 anos', 'TVC:US30Y', '%'],
-  ['^VXN', 'VXN (vol. Nasdaq)', 'TVC:VXN', ''],
+  ['^VXN', 'VXN (vol. Nasdaq)', 'NASDAQ:VXN', ''],
   ['^VIX', 'VIX (vol. S&P)', 'TVC:VIX', ''],
 ];
 const ACOES = ['NVDA','AAPL','MSFT','AMZN','META','AVGO','TSLA','GOOGL','NFLX','AMD',
@@ -188,7 +239,8 @@ async function agenda() {
     'PCE Price Index m/m':'PCE mensal','Core PCE Price Index m/m':'PCE núcleo mensal' };
   const arruma = lista => lista
     .filter(e => e.country === 'USD' && (e.impact === 'High' || e.impact === 'Medium'))
-    .map(e => ({ hora: e.date, evento: nomes[e.title] || e.title, impacto: e.impact,
+    .map(e => ({ hora: e.date, horaFmt: fmtAgenda(e.date),
+                 evento: nomes[e.title] || e.title, impacto: e.impact,
                  previsao: e.forecast, anterior: e.previous }))
     .sort((x, y) => new Date(x.hora) - new Date(y.hora)).slice(0, 20);
   try {
@@ -200,9 +252,14 @@ async function agenda() {
     const b = m[1];
     const g = t => { const x = b.match(new RegExp('<' + t + '>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</' + t + '>')); return x ? strip(x[1]) : ''; };
     const d = g('date').split('-');
+    const h = g('time').match(/(\d+):(\d+)\s*(am|pm)?/i);
+    let hh = h ? +h[1] : 0;
+    if (h && /pm/i.test(h[3] || '') && hh < 12) hh += 12;
+    if (h && /am/i.test(h[3] || '') && hh === 12) hh = 0;
+    const iso = d[2] + '-' + d[0] + '-' + d[1] + 'T' +
+      String(hh).padStart(2, '0') + ':' + (h ? h[2] : '00') + ':00-05:00';
     return { title: g('title'), country: g('country'), impact: g('impact'),
-             forecast: g('forecast'), previous: g('previous'),
-             date: d[2] + '-' + d[0] + '-' + d[1] + ' ' + g('time') };
+             forecast: g('forecast'), previous: g('previous'), date: iso };
   });
   return arruma(lista);
 }
@@ -225,10 +282,25 @@ function essencial(cotacoes, acoesLista) {
   return clima + ': ' + partes.join(', ') + '.';
 }
 
+let atualizando = null;
 async function atualizar() {
   if (Date.now() - cache.quando < 60 * 1000) return cache;
-  const [m, c, a, ac, j] = await Promise.allSettled([
-    manchetes(), listaYahoo(COTACOES), agenda(), acoes(), listaYahoo(JUROS),
+  // Ja tem dados: responde com eles e atualiza em segundo plano,
+  // para fonte lenta nao travar a pagina.
+  if (cache.quando) {
+    if (!atualizando) atualizando = buscar().catch(() => cache)
+      .finally(() => { atualizando = null; });
+    return cache;
+  }
+  return buscar();
+}
+
+async function buscar() {
+  // Manchetes e agenda primeiro: em paralelo com as ~32 buscas do Yahoo,
+  // algumas fontes de RSS estouravam o timeout.
+  const [m, a] = await Promise.allSettled([manchetes(), agenda()]);
+  const [c, ac, j] = await Promise.allSettled([
+    listaYahoo(COTACOES), acoes(), listaYahoo(JUROS),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
