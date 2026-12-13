@@ -4,7 +4,7 @@ const PORT = process.env.PORT || 3000;
 
 const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panorama CH</title><style>
+<title>Panorama CH</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d1117"><link rel="icon" href="/icone-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/icone-192.png"><style>
 *{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:Arial,sans-serif}
 header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px;border-bottom:3px solid #f5820b}
 header b{color:#f5820b;font-size:22px}#relogio{color:#9fb0c0;padding-top:5px}
@@ -47,7 +47,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
 <section><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
-<footer><small>Fontes públicas gratuitas, com atraso de minutos. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
+<footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
 <small id="atualizado"></small></footer>
 </main>
 <script>
@@ -83,13 +83,19 @@ document.getElementById('busca-agenda').addEventListener('input',renderAgenda);
 function corTile(v){const i=Math.min(Math.abs(v)/4,1);
  return v>=0?'background:rgb('+Math.round(20+10*i)+','+Math.round(83+77*i)+','+Math.round(45+30*i)+')'
             :'background:rgb('+Math.round(92+60*i)+','+Math.round(43-10*i)+','+Math.round(43-10*i)+')';}
+function renderCotacoes(lista){
+ document.getElementById('cotacoes').innerHTML=lista.map(c=>
+  '<a class="card" href="'+tv(c.tv)+'" target="_blank" rel="noopener"><b>'+esc(c.nome)+'</b><br>'+
+  c.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+' <span class="'+cls(c.variacao)+'">'+pct(c.variacao)+'</span></a>').join('');}
+async function atualizarCotacoes(){try{
+ const lista=await (await fetch('/api/cotacoes')).json();
+ if(Array.isArray(lista)&&lista.length)renderCotacoes(lista);
+}catch(e){}}
 async function carregar(){try{
  const d=await (await fetch('/api/dados')).json();dados=d;
  document.getElementById('atualizado').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');
  document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
- document.getElementById('cotacoes').innerHTML=d.cotacoes.map(c=>
-  '<a class="card" href="'+tv(c.tv)+'" target="_blank" rel="noopener"><b>'+esc(c.nome)+'</b><br>'+
-  c.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+' <span class="'+cls(c.variacao)+'">'+pct(c.variacao)+'</span></a>').join('');
+ renderCotacoes(d.cotacoes);
  renderFiltros();renderManchetes();renderAgenda();
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
   '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'</a>').join('');
@@ -101,6 +107,8 @@ async function carregar(){try{
   j.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+(j.unidade||'')+' <span class="'+cls(j.variacao)+'">'+pct(j.variacao)+'</span></b></a>').join('');
 }catch(e){document.getElementById('atualizado').textContent='Falha ao atualizar, tentando de novo em 1 minuto.';}}
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
+setInterval(atualizarCotacoes,10*1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
 
 let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [] };
@@ -196,17 +204,67 @@ async function listaYahoo(itens) {
   return out;
 }
 
+// Simbolos do TradingView gratuitos e sem atraso (indices/ouro/petroleo via
+// CFD/spot, cujo nivel difere um pouco do futuro; a variacao % e a leitura).
+// O simbolo Yahoo e so reserva, se o TradingView nao responder.
 const COTACOES = [
-  ['NQ=F', 'Nasdaq Futuro', 'CME_MINI:NQ1!'],
-  ['ES=F', 'S&P Futuro', 'CME_MINI:ES1!'],
+  ['NQ=F', 'Nasdaq 100', 'FOREXCOM:NSXUSD'],
+  ['ES=F', 'S&P 500', 'FOREXCOM:SPXUSD'],
   ['DX-Y.NYB', 'DXY', 'TVC:DXY'],
   ['^TNX', 'Juros 10 anos', 'TVC:US10Y'],
-  ['GC=F', 'Ouro', 'COMEX:GC1!'],
+  ['GC=F', 'Ouro', 'OANDA:XAUUSD'],
   ['BTC-USD', 'Bitcoin', 'BITSTAMP:BTCUSD'],
-  ['CL=F', 'Petróleo', 'NYMEX:CL1!'],
+  ['CL=F', 'Petróleo', 'TVC:USOIL'],
   ['^VIX', 'VIX', 'TVC:VIX'],
   ['USDBRL=X', 'Dólar', 'FX_IDC:USDBRL'],
 ];
+// Cotacoes rapidas: cache curto (5s) para a pagina atualizar os cards a cada 10s.
+// Fonte principal: TradingView (simbolos gratuitos sem atraso). Se ele nao
+// responder, cai para a fonte gratuita anterior (Bitcoin via Coinbase).
+let cacheCot = { quando: 0, lista: [] };
+async function cotacoesTradingView() {
+  const r = await fetch('https://scanner.tradingview.com/global/scan', {
+    method: 'POST',
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      symbols: { tickers: COTACOES.map(c => c[2]), query: { types: [] } },
+      columns: ['close', 'change'],
+    }),
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!r.ok) throw new Error('TradingView ' + r.status);
+  const j = await r.json();
+  const porSimbolo = {};
+  (j.data || []).forEach(x => { porSimbolo[x.s] = x.d; });
+  const lista = [];
+  COTACOES.forEach(c => {
+    const d = porSimbolo[c[2]];
+    if (d && isFinite(d[0]))
+      lista.push({ nome: c[1], tv: c[2], unidade: '', preco: d[0], variacao: isFinite(d[1]) ? d[1] : 0 });
+  });
+  if (lista.length < COTACOES.length) throw new Error('TradingView incompleto');
+  return lista;
+}
+async function cotacoesRapidas() {
+  if (Date.now() - cacheCot.quando < 5 * 1000 && cacheCot.lista.length) return cacheCot.lista;
+  let lista;
+  try {
+    lista = await cotacoesTradingView();
+  } catch (e) {
+    lista = await listaYahoo(COTACOES);
+    try {
+      const j = JSON.parse(await texto('https://api.exchange.coinbase.com/products/BTC-USD/stats', 5000));
+      const preco = parseFloat(j.last), abertura = parseFloat(j.open);
+      const btc = lista.find(c => c.nome === 'Bitcoin');
+      if (btc && isFinite(preco) && abertura) {
+        btc.preco = preco;
+        btc.variacao = (preco - abertura) / abertura * 100;
+      }
+    } catch (e2) { /* mantem o Bitcoin da fonte gratuita */ }
+  }
+  if (lista.length) cacheCot = { quando: Date.now(), lista };
+  return cacheCot.lista;
+}
 const JUROS = [
   ['^IRX', 'Juros EUA 3 meses', 'TVC:US03MY', '%'],
   ['^FVX', 'Juros EUA 5 anos', 'TVC:US05Y', '%'],
@@ -268,10 +326,10 @@ async function agenda() {
 
 function essencial(cotacoes, acoesLista) {
   const v = nome => { const c = cotacoes.find(x => x.nome === nome); return c ? c.variacao : null; };
-  const nq = v('Nasdaq Futuro'), vix = v('VIX'), dxy = v('DXY'), juros = v('Juros 10 anos');
+  const nq = v('Nasdaq 100'), vix = v('VIX'), dxy = v('DXY'), juros = v('Juros 10 anos');
   if (nq === null) return 'Sem leitura no momento.';
   const clima = nq >= 0.3 ? 'Apetite ao risco' : nq <= -0.3 ? 'Aversão ao risco' : 'Mercado lateral';
-  const partes = ['Nasdaq futuro ' + (nq >= 0 ? 'em alta' : 'em queda') +
+  const partes = ['Nasdaq ' + (nq >= 0 ? 'em alta' : 'em queda') +
     ' (' + (nq >= 0 ? '+' : '') + nq.toFixed(2).replace('.', ',') + '%)'];
   if (vix !== null) partes.push('VIX ' + (vix >= 0 ? 'subindo' : 'caindo'));
   if (dxy !== null) partes.push('dólar global (DXY) ' + (dxy >= 0 ? 'subindo' : 'recuando'));
@@ -302,7 +360,7 @@ async function buscar() {
   // algumas fontes de RSS estouravam o timeout.
   const [m, a] = await Promise.allSettled([manchetes(), agenda()]);
   const [c, ac, j] = await Promise.allSettled([
-    listaYahoo(COTACOES), acoes(), listaYahoo(JUROS),
+    cotacoesRapidas(), acoes(), listaYahoo(JUROS),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -320,7 +378,44 @@ async function buscar() {
   return cache;
 }
 
+
+// Aplicativo instalavel (PWA): manifesto, icones e service worker.
+const ICONE192 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADzklEQVR42u3dv20UQRTAYWw5xIEjk5CdZLdhuQCXQUwlxJRBAZbbMJIzEgqgAAKk1erOt8zdzs6fN98vAoz2LO7Tm3eSd7m4vrn9IJ3bpX8CASSABJAAkgASQAJIAEkACSABJIAkgASQABJAEkACSAAJIAEkASSABJAAkgASQAJIbfXz7Q0grdKT0RBA40rKwgigcQ+vu90OINVZfQAaXU+W8QPQoOXSA5DVByDVWH2mLjyltevuXx4Xvvrj8/e9P3n69WX69evD8/pv4Mp7EJLOu831TFdYycgRFlbP3vjZ07MGIkDxOzy8NgqggONnefXJO4QAit+yHhNI56w+AKnm6gPQEHq2Hj8AWX0AUo3VByCrD0Cqt/oAZPUBSPVWH4CsPgDRU/XwAsjqA5DxU1UPQFYfgAbr8IfkK44fgKw+AA08fqrrAajvw8sOpI4PL4AcXgDRUzt3puZszf0xx+4QbXP1MYHy01l5i2fiFfI+WwOg7gfP8qU2fTILQD63A2T8HLngdg+lA2jE2tQDUB+HV7N6AGqxpn5aA6Du9bQ8fgCy+gAUd/y0rwcgqw9AVh+A1KkegFocP039tAZAVh+ARtLT1/gBqK260zMcoOz/5eywq8/U1VB0Dn9b6/NO76vPQICO0akoKcDqMwSgk46q+V8uPJb61RMW0DE6cxkLvDYdSzFWn7CAUuikY8ouKczqExBQOp2Fv7OppEirTyhAa+icLWn9WAqgp3tAGemcKmn+pRQKwVaf7gGl0Pn99c/Z1//07WP6qjThOMYi3urTMaCt6cyvMDFKHEvvSgq5+nQJKPHAWq9nfqk9Q6dKirr6dAZou11n/ar070bSxEMqmJ4OAJ1KJ+P4WR5CCzICbzw9AWp26qRjivrJq3VA/dJZkBRST3OAwtAJv/o0BygqHTsQOmoVEDoAoQMQOuoCEDoAoaOygNABCB2VBYQOQOiojR0InfBdbsTlbrejxwQydVRwAtEDkASQABJA8iksX1nuMtaIgDa6y1hDHGF57zL2btmBBFC9mWEImUACSAJIAAkgASSAJIAEkAASQBJAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASSAJIAEkAASQBJAAkijAsr+XNWUC5Z/0deH57yv+N8Lln/FahOo92fzJn7/Gd/RxEtlN9TuEZbLUPp1yr9irnf0pIvkMrTyOhfXN7cFnFZ5Un35F71/eSz8RpZ/xTqAZImWABJAAkgASQAJIAEkgASQBJAAEkACSAJIAAkgASQBJIAEkACSABJAAkgACSAJIAGkDvsLl8il4f1rLZEAAAAASUVORK5CYII=', 'base64');
+const ICONE512 = Buffer.from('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', 'base64');
+const MANIFESTO = JSON.stringify({
+  name: 'Panorama CH', short_name: 'Panorama CH', start_url: '/',
+  display: 'standalone', background_color: '#0d1117', theme_color: '#0d1117',
+  icons: [
+    { src: '/icone-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+  ],
+});
+const SW = "self.addEventListener('install',e=>self.skipWaiting());"
+  + "self.addEventListener('activate',e=>e.waitUntil(clients.claim()));"
+  + "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;"
+  + "e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});";
+
 const servidor = http.createServer(async (req, res) => {
+  if (req.url === '/manifest.json') {
+    res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' });
+    res.end(MANIFESTO);
+    return;
+  }
+  if (req.url === '/sw.js') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    res.end(SW);
+    return;
+  }
+  if (req.url === '/icone-192.png' || req.url === '/icone-512.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png' });
+    res.end(req.url.includes('512') ? ICONE512 : ICONE192);
+    return;
+  }
+  if (req.url === '/api/cotacoes') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(await cotacoesRapidas()));
+    return;
+  }
   if (req.url === '/api/dados') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(await atualizar()));
