@@ -131,7 +131,7 @@ async function carregar(){try{
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
   j.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+(j.unidade||'')+' <span class="'+cls(j.variacao)+'">'+pct(j.variacao)+'</span></b></a>').join('');
-}catch(e){document.getElementById('atualizado').textContent='Falha ao atualizar, tentando de novo em 1 minuto.';}}
+}catch(e){document.getElementById('atualizado').textContent='Carregando os dados...';setTimeout(carregar,5000);}}
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -178,7 +178,7 @@ const FONTES = [
 ];
 
 async function manchetesFonte(nome, url) {
-  const xml = await texto(url, 15000);
+  const xml = await texto(url, 5000);
   return [...xml.matchAll(/<item[ >]([\s\S]*?)<\/item>/g)].slice(0, 40).map(m => {
     const b = m[1];
     const g = tag => { const x = b.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return x ? strip(x[1]) : ''; };
@@ -234,7 +234,7 @@ async function manchetes() {
 async function cotacaoYahoo(simbolo) {
   const j = await (await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' +
     encodeURIComponent(simbolo) + '?range=1d&interval=5m',
-    { headers: { 'User-Agent': 'Mozilla/5.0' } })).json();
+    { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(4000) })).json();
   const m = j.chart.result[0].meta;
   const preco = m.regularMarketPrice, ant = m.chartPreviousClose;
   return { preco, variacao: ant ? (preco - ant) / ant * 100 : 0 };
@@ -278,7 +278,7 @@ async function cotacoesTradingView() {
       symbols: { tickers: COTACOES.map(c => c[2]), query: { types: [] } },
       columns: ['close', 'change'],
     }),
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(3500),
   });
   if (!r.ok) throw new Error('TradingView ' + r.status);
   const j = await r.json();
@@ -404,11 +404,8 @@ async function atualizar() {
 }
 
 async function buscar() {
-  // Manchetes e agenda primeiro: em paralelo com as ~32 buscas do Yahoo,
-  // algumas fontes de RSS estouravam o timeout.
-  const [m, a] = await Promise.allSettled([manchetes(), agenda()]);
-  const [c, ac, j] = await Promise.allSettled([
-    cotacoesRapidas(), acoes(), listaYahoo(JUROS),
+  const [m, a, c, ac, j] = await Promise.allSettled([
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -472,4 +469,4 @@ const servidor = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(HTML);
 });
-servidor.listen(PORT, () => console.log('Panorama CH em http://localhost:' + PORT));
+servidor.listen(PORT, () => { console.log('Panorama CH em http://localhost:' + PORT); buscar().catch(() => {}); });
