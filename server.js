@@ -93,35 +93,11 @@ async function atualizarCotacoes(){try{
  if(Array.isArray(lista)&&lista.length)renderCotacoes(lista);
 }catch(e){}}
 
-// Traducao tambem no aparelho: se o servidor nao conseguir traduzir
-// (tradutor pode recusar o IP do servidor), o proprio app traduz.
-let traducoes={};try{traducoes=JSON.parse(localStorage.getItem('panorama-traducoes')||'{}');}catch(e){}
-let traduzindo=false;
-async function traduzirCliente(){
- if(!dados||traduzindo)return;traduzindo=true;
- try{
-  const pend=[...new Set(dados.manchetes.map(m=>m.titulo).filter(t=>!traducoes[t]))];
-  for(let i=0;i<pend.length;i+=20){
-   const lote=pend.slice(i,i+20);
-   try{
-    const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='
-      +encodeURIComponent(lote.join('\n@@@\n'));
-    const j=await (await fetch(url)).json();
-    const linhas=(j[0]||[]).map(seg=>seg[0]||'').join('').split('@@@');
-    if(linhas.length===lote.length)lote.forEach((t,k)=>{traducoes[t]=linhas[k].trim()||t;});
-   }catch(e){}
-  }
-  try{localStorage.setItem('panorama-traducoes',JSON.stringify(traducoes));}catch(e){}
-  dados.manchetes.forEach(m=>{if(traducoes[m.titulo])m.titulo=traducoes[m.titulo];});
-  renderManchetes();
- }finally{traduzindo=false;}
-}
 async function carregar(){try{
  const d=await (await fetch('/api/dados')).json();dados=d;
  document.getElementById('atualizado').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');
  document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
  renderCotacoes(d.cotacoes);
- dados.manchetes.forEach(m=>{if(traducoes[m.titulo])m.titulo=traducoes[m.titulo];});
  renderFiltros();renderManchetes();renderAgenda();
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
   '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'</a>').join('');
