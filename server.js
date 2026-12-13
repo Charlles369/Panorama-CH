@@ -202,6 +202,7 @@ const COTACOES = [
   ['DX-Y.NYB', 'DXY', 'TVC:DXY'],
   ['^TNX', 'Juros 10 anos', 'TVC:US10Y'],
   ['GC=F', 'Ouro', 'COMEX:GC1!'],
+  ['BTC-USD', 'Bitcoin', 'BITSTAMP:BTCUSD'],
   ['CL=F', 'Petróleo', 'NYMEX:CL1!'],
   ['^VIX', 'VIX', 'TVC:VIX'],
   ['USDBRL=X', 'Dólar', 'FX_IDC:USDBRL'],
