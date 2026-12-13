@@ -31,6 +31,7 @@ input[type=search]{width:100%;background:#0d1117;color:#e6edf3;border:1px solid 
 footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
 </style></head><body>
 <header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
@@ -49,7 +50,7 @@ footer{color:#9fb0c0;margin-top:16px}
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
 <small id="atualizado"></small></footer>
-</main>
+</main><div id="google_translate_element"></div><script>document.cookie='googtrans=/en/pt;path=/';function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'pt',autoDisplay:false},'google_translate_element');}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script>
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tv=s=>'https://www.tradingview.com/symbols/'+s.replace(':','-')+'/';
@@ -121,7 +122,7 @@ async function carregar(){try{
  document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
  renderCotacoes(d.cotacoes);
  dados.manchetes.forEach(m=>{if(traducoes[m.titulo])m.titulo=traducoes[m.titulo];});
- renderFiltros();renderManchetes();renderAgenda();traduzirCliente();
+ renderFiltros();renderManchetes();renderAgenda();
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
   '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'</a>').join('');
  const ord=[...d.acoes].sort((x,y)=>y.variacao-x.variacao);
@@ -227,7 +228,7 @@ async function manchetes() {
     out.push(m);
     if (out.length >= 80) break;
   }
-  return traduzirManchetes(out);
+  return out;
 }
 
 async function cotacaoYahoo(simbolo) {
