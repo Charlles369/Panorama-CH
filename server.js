@@ -58,11 +58,11 @@ const cls=v=>v>=0?'pos':'neg';
 function relogio(){const f=z=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:z});
  document.getElementById('relogio').textContent='Brasília '+f('America/Sao_Paulo')+' · Nova York '+f('America/New_York');}
 const CATS=[['tudo','Tudo'],['urgente','Urgente'],['trump','Trump'],['bancos','Bancos centrais'],['acoes','Ações'],['juros','Juros'],['geo','Geopolítica']];
-const REGRAS={urgente:/breaking|urgent|alert|just in|flash/i,trump:/trump/i,
- bancos:/\\bfed\\b|fomc|powell|\\becb\\b|\\bboe\\b|\\bboj\\b|central bank|lagarde|waller|goolsbee|cook/i,
- acoes:/\\$[A-Z]{1,5}\\b|earnings|shares|stock|nvidia|apple|microsoft|tesla|amazon|meta|alphabet|broadcom/i,
- juros:/yield|treasury|\\bbond|interest rate|rate cut|rate hike|\\bfed\\b|fomc/i,
- geo:/war|ukraine|russia|china|iran|israel|gaza|tariff|sanction|missile|attack|houthi|strait/i};
+const REGRAS={urgente:/breaking|urgent|alert|just in|flash|urgente|alerta|agora:/i,trump:/trump/i,
+ bancos:/\\bfed\\b|fomc|powell|\\becb\\b|\\bboe\\b|\\bboj\\b|central bank|banco central|lagarde|waller|goolsbee|cook/i,
+ acoes:/\\$[A-Z]{1,5}\\b|earnings|shares|stock|ações|lucro|bolsa|nvidia|apple|microsoft|tesla|amazon|meta|alphabet|broadcom/i,
+ juros:/yield|treasury|rendimento|tesouro|juros|\\bbond|interest rate|rate cut|rate hike|\\bfed\\b|fomc/i,
+ geo:/war|ukraine|russia|china|iran|israel|gaza|tariff|sanction|missile|attack|houthi|strait|guerra|ucrânia|rússia|irã|tarifa|sanção|míssil|ataque|estreito/i};
 let dados=null,filtro='tudo';
 function renderFiltros(){document.getElementById('filtros').innerHTML=CATS.map(([k,n])=>
  '<button class="'+(filtro===k?'ativo':'')+'" onclick="filtro=\\''+k+'\\';renderFiltros();renderManchetes()">'+n+'</button>').join('');}
@@ -166,6 +166,28 @@ async function manchetesFonte(nome, url) {
   }).filter(m => m.titulo && m.ts && m.ts > Date.now() - 48 * 3600 * 1000);
 }
 
+// Manchetes traduzidas no servidor (o app instalado nao tem a barra do
+// Chrome para traduzir). Cache por titulo: so traduz o que e novo.
+const cacheTraducao = new Map();
+async function traduzirManchetes(lista) {
+  const pendentes = [...new Set(lista.map(m => m.titulo).filter(t => !cacheTraducao.has(t)))];
+  // Lotes de 20, um de cada vez (em paralelo o tradutor recusava).
+  for (let i = 0; i < pendentes.length; i += 20) {
+    const lote = pendentes.slice(i, i + 20);
+    try {
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='
+        + encodeURIComponent(lote.join('\n@@@\n'));
+      const j = JSON.parse(await texto(url, 10000));
+      const traduzido = (j[0] || []).map(seg => seg[0] || '').join('');
+      const linhas = traduzido.split('@@@');
+      if (linhas.length === lote.length)
+        lote.forEach((t, k) => cacheTraducao.set(t, linhas[k].trim() || t));
+    } catch (e) { /* mantem o titulo original deste lote */ }
+  }
+  if (cacheTraducao.size > 600) cacheTraducao.clear();
+  return lista.map(m => ({ ...m, titulo: cacheTraducao.get(m.titulo) || m.titulo }));
+}
+
 async function manchetes() {
   const rs = await Promise.allSettled(FONTES.map(f => manchetesFonte(f[0], f[1])));
   const todas = rs.flatMap(r => r.status === 'fulfilled' ? r.value : []);
@@ -180,7 +202,7 @@ async function manchetes() {
     out.push(m);
     if (out.length >= 80) break;
   }
-  return out;
+  return traduzirManchetes(out);
 }
 
 async function cotacaoYahoo(simbolo) {
