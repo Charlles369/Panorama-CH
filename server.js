@@ -298,7 +298,7 @@ async function cotacoesTradingView() {
       symbols: { tickers: COTACOES.map(c => c[2]), query: { types: [] } },
       columns: ['close', 'change'],
     }),
-    signal: AbortSignal.timeout(3500),
+    signal: AbortSignal.timeout(9000),
   });
   if (!r.ok) throw new Error('TradingView ' + r.status);
   const j = await r.json();
@@ -353,7 +353,7 @@ async function acoes() {
         symbols: { tickers: ACOES.map(t => 'NASDAQ:' + t), query: { types: [] } },
         columns: ['close', 'change', 'premarket_close', 'premarket_change', 'postmarket_close', 'postmarket_change'],
       }),
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(9000),
     });
     if (!r.ok) throw new Error('TradingView ' + r.status);
     const j = await r.json();
@@ -399,7 +399,7 @@ async function tabelaTV(itens) {
       method: 'POST',
       headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
       body: JSON.stringify({ symbols: { tickers: itens.map(i => i[1]), query: { types: [] } }, columns: ['close', 'change'] }),
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(9000),
     });
     if (!r.ok) throw new Error('TradingView ' + r.status);
     const j = await r.json();
