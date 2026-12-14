@@ -32,8 +32,8 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}</style></head><body>
-<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
+#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{resize:both;overflow:auto;min-width:220px;min-height:160px}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}</style></head><body>
+<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
@@ -45,7 +45,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
 <section id="agenda-bloco"><h2>Agenda EUA — alto e médio impacto</h2>
 <input type="search" id="busca-agenda" placeholder="Buscar evento...">
-<ul id="agenda"></ul></section>
+<ul id="agenda"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="420" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
 <section id="nasdaq-bloco"><h2>NASDAQ — pré-mercado</h2><div id="tab-nasdaq"></div></section>
 <section id="america-bloco"><h2>América</h2><div id="tab-america"></div></section>
 <section id="dxy-bloco"><h2>DXY e moedas</h2><div id="tab-dxy"></div></section>
@@ -128,6 +128,8 @@ async function carregar(){try{
 function organizarBlocos(){const grade=document.querySelector('.grid');const blocos=[...grade.querySelectorAll('section')];
  blocos.forEach(b=>{const h=b.querySelector('h2');['↓','↑'].forEach((seta,i)=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=seta;btn.title=i?'Mover para cima':'Mover para baixo';btn.onclick=()=>{const atual=[...grade.querySelectorAll('section')];const pos=atual.indexOf(b);const alvo=i?atual[pos-1]:atual[pos+1];if(!alvo)return;if(i)grade.insertBefore(b,alvo);else grade.insertBefore(alvo,b);localStorage.setItem('panorama-ordem',JSON.stringify([...grade.querySelectorAll('section')].map(x=>x.id)));};h.appendChild(btn);});});
  try{const ordem=JSON.parse(localStorage.getItem('panorama-ordem')||'[]');ordem.forEach(id=>{const b=document.getElementById(id);if(b)grade.appendChild(b);});}catch(e){}}
+let tamanhoLetra=parseInt(localStorage.getItem('panorama-letra')||'16');document.body.style.fontSize=tamanhoLetra+'px';
+function zoomLetra(d){tamanhoLetra=Math.min(24,Math.max(12,tamanhoLetra+d));document.body.style.fontSize=tamanhoLetra+'px';localStorage.setItem('panorama-letra',tamanhoLetra);}
 organizarBlocos();
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
