@@ -37,6 +37,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
+<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button></section>
 <div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
@@ -144,6 +145,8 @@ function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos
  [['L+',1,0],['L-',-1,0],['A+',0,80],['A-',0,-80]].forEach(([rot,dl,da])=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=rot;btn.title='Ajustar tamanho na grade';btn.onclick=()=>{const t=salvos[b.id]||{largura:b.id==='acoes-bloco'||b.id==='agenda-bloco'?2:1,altura:b.offsetHeight};t.largura=Math.min(5,Math.max(1,(t.largura||1)+dl));t.altura=Math.max(220,(t.altura||b.offsetHeight)+da);salvos[b.id]=t;localStorage.setItem('panorama-tamanhos',JSON.stringify(salvos));aplicar();};h.appendChild(btn);});aplicar();});}
 tamanhosBlocos();
 organizarBlocos();
+async function lerIA(forcar){try{const r=await (await fetch('/api/ia'+(forcar?'?forcar=1':''))).json();document.getElementById('leitura-ia').textContent=r.texto||'Sem leitura agora.';document.getElementById('ia-hora').textContent=r.hora?'Leitura das '+r.hora:'';}catch(e){document.getElementById('leitura-ia').textContent='IA indisponível agora.';}}
+lerIA();setInterval(lerIA,5*60*1000);
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -511,7 +514,29 @@ const SW = "self.addEventListener('install',e=>self.skipWaiting());"
   + "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;"
   + "e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});";
 
+let cacheIA = { quando: 0, texto: '', hora: '' };
+async function leituraIA(forcar) {
+  if (!forcar && Date.now() - cacheIA.quando < 5 * 60 * 1000 && cacheIA.texto) return cacheIA;
+  const chave = process.env.GEMINI_API_KEY;
+  if (!chave) return { texto: 'Falta colocar a chave gratuita do Gemini no Render (GEMINI_API_KEY).', hora: '' };
+  const d = await atualizar();
+  const resumo = JSON.stringify({ essencial: d.essencial, cotacoes: d.cotacoes, acoes: d.acoes, europa: d.europa, futuros: d.futuros, manchetes: (d.manchetes || []).slice(0, 15).map(m => m.titulo), agenda: d.agenda });
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + chave, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH. Leia os dados e escreva em português simples, em até 5 frases curtas: o que está acontecendo, o que move o Nasdaq agora, riscos do calendário e viés de abertura. Não garanta direção. Dados: ' + resumo }] }] }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const j = await r.json();
+  const texto = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(x => x.text).join(' ');
+  cacheIA = { quando: Date.now(), texto: texto || 'A IA não respondeu agora, tenta de novo em alguns minutos.', hora: new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
+  return cacheIA;
+}
 const servidor = http.createServer(async (req, res) => {
+  if (req.url.startsWith('/api/ia')) {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(await leituraIA(req.url.includes('forcar'))));
+    return;
+  }
   if (req.url === '/manifest.json') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' });
     res.end(MANIFESTO);
