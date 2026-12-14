@@ -32,7 +32,7 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{height:100vh;overflow:hidden}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}</style></head><body>
+#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{height:100vh;overflow:hidden}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}body{font-family:Inter,Arial,sans-serif}.tabela{font-size:12px!important}.tabela td,.tabela th{padding:3px 5px!important}section h2{font-size:14px!important;text-align:left}</style></head><body>
 <header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
@@ -51,7 +51,11 @@ footer{color:#9fb0c0;margin-top:16px}
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
 <section id="futuros-bloco"><h2>Futuros e índices</h2><div id="tab-futuros"></div></section>
 <section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
-<section id="juros-bloco"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
+<section id="principais-bloco"><h2>Principais</h2><div id="tab-principais"></div></section>
+<section id="metais-bloco"><h2>Metais</h2><div id="tab-metais"></div></section>
+<section id="cryptos-bloco"><h2>Cryptos</h2><div id="tab-cryptos"></div></section>
+<section id="emergentes-bloco"><h2>Emergentes</h2><div id="tab-emergentes"></div></section>
+<section id="juros-bloco" style="display:none"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
 <small id="atualizado"></small></footer>
@@ -119,6 +123,10 @@ async function carregar(){try{
  document.getElementById('tab-america').innerHTML=tabela(d.america||[]);
  document.getElementById('tab-dxy').innerHTML=tabela(d.moedas||[]);
  document.getElementById('tab-titulos').innerHTML=tabela(d.titulos||[]);
+ document.getElementById('tab-principais').innerHTML=tabela(d.principais||[]);
+ document.getElementById('tab-metais').innerHTML=tabela(d.metais||[]);
+ document.getElementById('tab-cryptos').innerHTML=tabela(d.cryptos||[]);
+ document.getElementById('tab-emergentes').innerHTML=tabela(d.emergentes||[]);
  document.getElementById('tab-nasdaq').innerHTML=tabela(d.acoes.map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
@@ -141,7 +149,7 @@ setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
 
-let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [] };
+let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
@@ -370,6 +378,10 @@ const FUTUROS = [['S&P 500','TVC:SPX','^GSPC'],['Nasdaq 100','TVC:NDQ','^NDX'],[
 const AMERICA = [['S&P 500','TVC:SPX','^GSPC'],['NASDAQ','TVC:NDQ','^NDX'],['Dow Jones','TVC:DJI','^DJI'],['Russell 2000','TVC:RUT','^RUT'],['IBOV','BMFBOVESPA:IBOV','^BVSP']];
 const MOEDAS = [['DXY','TVC:DXY','DX-Y.NYB'],['USD/EUR','FX_IDC:USDEUR','EURUSD=X'],['USD/JPY','FX_IDC:USDJPY','JPY=X'],['USD/GBP','FX_IDC:USDGBP','GBPUSD=X'],['USD/CAD','FX_IDC:USDCAD','CAD=X'],['USD/CHF','FX_IDC:USDCHF','CHF=X']];
 const TITULOS = [['US 2Y','TVC:US02Y','^IRX'],['US 5Y','TVC:US05Y','^FVX'],['US 10Y','TVC:US10Y','^TNX'],['US 30Y','TVC:US30Y','^TYX']];
+const PRINCIPAIS = [['Apple','NASDAQ:AAPL','AAPL'],['Microsoft','NASDAQ:MSFT','MSFT'],['Nvidia','NASDAQ:NVDA','NVDA'],['Amazon','NASDAQ:AMZN','AMZN'],['Alphabet','NASDAQ:GOOGL','GOOGL'],['Tesla','NASDAQ:TSLA','TSLA']];
+const METAIS = [['Ouro','OANDA:XAUUSD','GC=F'],['Prata','OANDA:XAGUSD','SI=F'],['Platina','TVC:PLATINUM','PL=F'],['Cobre','TVC:COPPER','HG=F']];
+const CRYPTOS = [['Bitcoin','BITSTAMP:BTCUSD','BTC-USD'],['Ethereum','BITSTAMP:ETHUSD','ETH-USD'],['Solana','COINBASE:SOLUSD','SOL-USD'],['XRP','BITSTAMP:XRPUSD','XRP-USD']];
+const EMERGENTES = [['Índia Sensex','TVC:SENSEX','^BSESN'],['China SSE','TVC:SHCOMP','000001.SS'],['Coreia KOSPI','TVC:KOSPI','^KS11'],['Turquia BIST','TVC:BIST100','XU100.IS']];
 async function tabelaTV(itens) {
   try {
     const r = await fetch('https://scanner.tradingview.com/global/scan', {
@@ -463,8 +475,8 @@ async function atualizar() {
 }
 
 async function buscar() {
-  const [m, a, c, ac, j, eu, fu, am, mo, ti] = await Promise.allSettled([
-    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS),
+  const [m, a, c, ac, j, eu, fu, am, mo, ti, pr, me, cr, em] = await Promise.allSettled([
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS), tabelaTV(PRINCIPAIS), tabelaTV(METAIS), tabelaTV(CRYPTOS), tabelaTV(EMERGENTES),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -477,7 +489,7 @@ async function buscar() {
     manchetes: pega(m, cache.manchetes),
     agenda: pega(a, cache.agenda),
     acoes: acoesLista,
-    juros: pega(j, cache.juros), europa: pega(eu, cache.europa), futuros: pega(fu, cache.futuros), america: pega(am, cache.america), moedas: pega(mo, cache.moedas), titulos: pega(ti, cache.titulos),
+    juros: pega(j, cache.juros), europa: pega(eu, cache.europa), futuros: pega(fu, cache.futuros), america: pega(am, cache.america), moedas: pega(mo, cache.moedas), titulos: pega(ti, cache.titulos), principais: pega(pr, cache.principais), metais: pega(me, cache.metais), cryptos: pega(cr, cache.cryptos), emergentes: pega(em, cache.emergentes),
   };
   return cache;
 }
