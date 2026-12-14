@@ -37,8 +37,8 @@ footer{color:#9fb0c0;margin-top:16px}
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA — cruzando o mundo</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
-<div class="grid">
+<div class="grid"><section id="ia-bloco"><h2>Leitura da IA — cruzando o mundo</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
+
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
