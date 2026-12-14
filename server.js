@@ -15,7 +15,7 @@ main{max-width:1280px;margin:auto;padding:16px}
 .card{background:#1d2733;border-radius:8px;padding:10px 12px;color:#e6edf3;text-decoration:none;min-width:118px}
 .card:hover{outline:1px solid #f5820b}.pos{color:#35d05a}.neg{color:#ff4d4d}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-section{background:#131a23;border:1px solid #2a3644;border-radius:10px;padding:14px}
+section{background:#1c1c1e;border:1px solid #333;border-radius:14px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}section h2{text-align:center}section h2:before{content:'▣ ';color:#ff3b30}.mover{float:right;background:#333;color:#fff;border:0;border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:4px}
 h2{margin:0 0 10px;font-size:18px}ul{list-style:none;margin:0;padding:0}li{margin:10px 0;line-height:1.35}
 li a{color:#e6edf3;text-decoration:none}li a:hover{color:#f5820b}small{color:#9fb0c0}
 .alto{color:#ff4d4d}.acoes{color:#35d05a}.medio{color:#f5a623}
@@ -23,7 +23,7 @@ li a{color:#e6edf3;text-decoration:none}li a:hover{color:#f5820b}small{color:#9f
 .filtros button{background:transparent;color:#e6edf3;border:1px solid #3a4a5c;border-radius:14px;padding:4px 11px;cursor:pointer}
 .filtros button.ativo{background:#f5820b;color:#111;border-color:#f5820b;font-weight:bold}
 input[type=search]{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #3a4a5c;border-radius:8px;padding:8px;margin-bottom:6px}
-.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px}
+.tabela{width:100%;border-collapse:collapse;font-size:15px}.tabela th{color:#ddd;text-align:left;padding:8px 6px}.tabela td{padding:8px 6px;border-top:1px solid #2c2c2e}.tabela tr:nth-child(even) td{background:#242426}.tabela td:nth-child(2),.tabela td:nth-child(3),.tabela td:nth-child(4){text-align:right}.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px}
 .tile{border-radius:6px;padding:14px 4px;text-align:center;color:#fff;text-decoration:none}
 .tile:hover{outline:2px solid #f5820b}
 .linha{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #22303f;color:#e6edf3;text-decoration:none}
@@ -38,15 +38,18 @@ footer{color:#9fb0c0;margin-top:16px}
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
 <div class="grid">
-<section><h2>Manchetes</h2>
+<section id="manchetes-bloco"><h2>Manchetes</h2>
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
-<section><h2>Agenda EUA — alto e médio impacto</h2>
+<section id="agenda-bloco"><h2>Agenda EUA — alto e médio impacto</h2>
 <input type="search" id="busca-agenda" placeholder="Buscar evento...">
 <ul id="agenda"></ul></section>
-<section><h2>Ações que movem o Nasdaq — pré-mercado</h2>
+<section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
-<section><h2>Juros e volatilidade</h2><div id="juros"></div></section>
+<section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
+<section id="futuros-bloco"><h2>Futuros e índices</h2><div id="tab-futuros"></div></section>
+<section id="nasdaq-bloco"><h2>NASDAQ — pré-mercado</h2><div id="tab-nasdaq"></div></section>
+<section id="juros-bloco"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
 <small id="atualizado"></small></footer>
@@ -107,16 +110,25 @@ async function carregar(){try{
  const ord=[...d.acoes].sort((x,y)=>y.variacao-x.variacao);
  document.getElementById('altas').textContent=ord.length?'Maiores altas: '+ord.slice(0,3).map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
  document.getElementById('baixas').textContent=ord.length?'Maiores baixas: '+ord.slice(-3).reverse().map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
+ const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const tabela=lista=>'<table class="tabela"><tr><th>Ativo</th><th>Último</th><th>Var.%</th><th>Hora</th></tr>'+lista.map(a=>'<tr><td><a href="'+tv(a.tv)+'" target="_blank" rel="noopener">'+esc(a.nome)+'</a></td><td>'+a.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="'+cls(a.variacao)+'">'+pct(a.variacao)+'</td><td>'+hora+'</td></tr>').join('')+'</table>';
+ document.getElementById('tab-europa').innerHTML=tabela(d.europa||[]);
+ document.getElementById('tab-futuros').innerHTML=tabela(d.futuros||[]);
+ document.getElementById('tab-nasdaq').innerHTML=tabela(d.acoes.map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
   j.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+(j.unidade||'')+' <span class="'+cls(j.variacao)+'">'+pct(j.variacao)+'</span></b></a>').join('');
 }catch(e){document.getElementById('atualizado').textContent='Carregando os dados...';setTimeout(carregar,5000);}}
+function organizarBlocos(){const grade=document.querySelector('.grid');const blocos=[...grade.querySelectorAll('section')];
+ blocos.forEach(b=>{const h=b.querySelector('h2');['↓','↑'].forEach((seta,i)=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=seta;btn.title=i?'Mover para cima':'Mover para baixo';btn.onclick=()=>{const atual=[...grade.querySelectorAll('section')];const pos=atual.indexOf(b);const alvo=i?atual[pos-1]:atual[pos+1];if(!alvo)return;if(i)grade.insertBefore(b,alvo);else grade.insertBefore(alvo,b);localStorage.setItem('panorama-ordem',JSON.stringify([...grade.querySelectorAll('section')].map(x=>x.id)));};h.appendChild(btn);});});
+ try{const ordem=JSON.parse(localStorage.getItem('panorama-ordem')||'[]');ordem.forEach(id=>{const b=document.getElementById(id);if(b)grade.appendChild(b);});}catch(e){}}
+organizarBlocos();
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
 
-let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [] };
+let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
@@ -340,6 +352,25 @@ async function acoes() {
   }
 }
 
+const EUROPA = [['Euro Stoxx 50','TVC:SX5E'],['FTSE 100','TVC:UKX'],['DAX','XETR:DAX'],['CAC 40','TVC:CAC40'],['IBEX 35','TVC:IBEX35']];
+const FUTUROS = [['S&P 500','TVC:SPX'],['Nasdaq 100','TVC:NDQ'],['Dow Jones','TVC:DJI'],['Nikkei 225','TVC:NI225'],['Hang Seng','TVC:HSI'],['Ibovespa','BMFBOVESPA:IBOV']];
+async function tabelaTV(itens) {
+  try {
+    const r = await fetch('https://scanner.tradingview.com/global/scan', {
+      method: 'POST',
+      headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbols: { tickers: itens.map(i => i[1]), query: { types: [] } }, columns: ['close', 'change'] }),
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!r.ok) throw new Error('TradingView ' + r.status);
+    const j = await r.json();
+    const por = {}; (j.data || []).forEach(x => { por[x.s] = x.d; });
+    const out = [];
+    itens.forEach(i => { const d = por[i[1]]; if (d && isFinite(d[0])) out.push({ nome: i[0], tv: i[1], preco: d[0], variacao: isFinite(d[1]) ? d[1] : 0 }); });
+    return out;
+  } catch (e) { return []; }
+}
+
 async function agenda() {
   const nomes = { 'CPI m/m':'CPI (inflação) mensal','Core CPI m/m':'CPI núcleo mensal',
     'PPI m/m':'PPI mensal','Core PPI m/m':'PPI núcleo mensal',
@@ -410,8 +441,8 @@ async function atualizar() {
 }
 
 async function buscar() {
-  const [m, a, c, ac, j] = await Promise.allSettled([
-    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS),
+  const [m, a, c, ac, j, eu, fu] = await Promise.allSettled([
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -424,7 +455,7 @@ async function buscar() {
     manchetes: pega(m, cache.manchetes),
     agenda: pega(a, cache.agenda),
     acoes: acoesLista,
-    juros: pega(j, cache.juros),
+    juros: pega(j, cache.juros), europa: pega(eu, cache.europa), futuros: pega(fu, cache.futuros),
   };
   return cache;
 }
