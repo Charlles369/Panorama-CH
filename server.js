@@ -32,8 +32,8 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{resize:both;overflow:auto;min-width:220px;min-height:180px}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}</style></head><body>
-<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
+#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}</style></head><body>
+<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
@@ -131,6 +131,10 @@ let tamanhoLetra=parseInt(localStorage.getItem('panorama-letra')||'16');document
 function zoomLetra(d){tamanhoLetra=Math.min(24,Math.max(12,tamanhoLetra+d));document.body.style.fontSize=tamanhoLetra+'px';localStorage.setItem('panorama-letra',tamanhoLetra);}
 function corJanelas(c){document.querySelectorAll('section').forEach(x=>x.style.background=c);localStorage.setItem('panorama-cor',c);}
 const corSalva=localStorage.getItem('panorama-cor');if(corSalva){document.getElementById('cor-fundo').value=corSalva;corJanelas(corSalva);}
+function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos={};try{salvos=JSON.parse(localStorage.getItem('panorama-tamanhos')||'{}');}catch(e){}
+ [...grade.querySelectorAll('section')].forEach(b=>{const h=b.querySelector('h2');const aplicar=()=>{const t=salvos[b.id]||{};b.style.gridColumn='span '+(t.largura||1);b.style.height=t.altura?t.altura+'px':'';};
+ [['L+',1,0],['L-',-1,0],['A+',0,80],['A-',0,-80]].forEach(([rot,dl,da])=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=rot;btn.title='Ajustar tamanho na grade';btn.onclick=()=>{const t=salvos[b.id]||{largura:b.id==='acoes-bloco'||b.id==='agenda-bloco'?2:1,altura:b.offsetHeight};t.largura=Math.min(5,Math.max(1,(t.largura||1)+dl));t.altura=Math.max(220,(t.altura||b.offsetHeight)+da);salvos[b.id]=t;localStorage.setItem('panorama-tamanhos',JSON.stringify(salvos));aplicar();};h.appendChild(btn);});aplicar();});}
+tamanhosBlocos();
 organizarBlocos();
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
