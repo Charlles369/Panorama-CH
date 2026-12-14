@@ -49,6 +49,9 @@ footer{color:#9fb0c0;margin-top:16px}
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
 <section id="futuros-bloco"><h2>Futuros e índices</h2><div id="tab-futuros"></div></section>
 <section id="nasdaq-bloco"><h2>NASDAQ — pré-mercado</h2><div id="tab-nasdaq"></div></section>
+<section id="america-bloco"><h2>América</h2><div id="tab-america"></div></section>
+<section id="dxy-bloco"><h2>DXY e moedas</h2><div id="tab-dxy"></div></section>
+<section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
 <section id="juros-bloco"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
@@ -114,6 +117,9 @@ async function carregar(){try{
  const tabela=lista=>'<table class="tabela"><tr><th>Ativo</th><th>Último</th><th>Var.%</th><th>Hora</th></tr>'+lista.map(a=>'<tr><td><a href="'+tv(a.tv)+'" target="_blank" rel="noopener">'+esc(a.nome)+'</a></td><td>'+a.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="'+cls(a.variacao)+'">'+pct(a.variacao)+'</td><td>'+hora+'</td></tr>').join('')+'</table>';
  document.getElementById('tab-europa').innerHTML=tabela(d.europa||[]);
  document.getElementById('tab-futuros').innerHTML=tabela(d.futuros||[]);
+ document.getElementById('tab-america').innerHTML=tabela(d.america||[]);
+ document.getElementById('tab-dxy').innerHTML=tabela(d.moedas||[]);
+ document.getElementById('tab-titulos').innerHTML=tabela(d.titulos||[]);
  document.getElementById('tab-nasdaq').innerHTML=tabela(d.acoes.map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
@@ -128,7 +134,7 @@ setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
 
-let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [] };
+let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
@@ -352,8 +358,11 @@ async function acoes() {
   }
 }
 
-const EUROPA = [['Euro Stoxx 50','TVC:SX5E'],['FTSE 100','TVC:UKX'],['DAX','XETR:DAX'],['CAC 40','TVC:CAC40'],['IBEX 35','TVC:IBEX35']];
-const FUTUROS = [['S&P 500','TVC:SPX'],['Nasdaq 100','TVC:NDQ'],['Dow Jones','TVC:DJI'],['Nikkei 225','TVC:NI225'],['Hang Seng','TVC:HSI'],['Ibovespa','BMFBOVESPA:IBOV']];
+const EUROPA = [['Euro Stoxx 50','TVC:SX5E','^STOXX50E'],['FTSE 100','TVC:UKX','^FTSE'],['DAX','XETR:DAX','^GDAXI'],['CAC 40','TVC:CAC40','^FCHI'],['IBEX 35','TVC:IBEX35','^IBEX']];
+const FUTUROS = [['S&P 500','TVC:SPX','^GSPC'],['Nasdaq 100','TVC:NDQ','^NDX'],['Dow Jones','TVC:DJI','^DJI'],['Nikkei 225','TVC:NI225','^N225'],['Hang Seng','TVC:HSI','^HSI'],['Ibovespa','BMFBOVESPA:IBOV','^BVSP']];
+const AMERICA = [['S&P 500','TVC:SPX','^GSPC'],['NASDAQ','TVC:NDQ','^NDX'],['Dow Jones','TVC:DJI','^DJI'],['Russell 2000','TVC:RUT','^RUT'],['IBOV','BMFBOVESPA:IBOV','^BVSP']];
+const MOEDAS = [['DXY','TVC:DXY','DX-Y.NYB'],['USD/EUR','FX_IDC:USDEUR','EURUSD=X'],['USD/JPY','FX_IDC:USDJPY','JPY=X'],['USD/GBP','FX_IDC:USDGBP','GBPUSD=X'],['USD/CAD','FX_IDC:USDCAD','CAD=X'],['USD/CHF','FX_IDC:USDCHF','CHF=X']];
+const TITULOS = [['US 2Y','TVC:US02Y','^IRX'],['US 5Y','TVC:US05Y','^FVX'],['US 10Y','TVC:US10Y','^TNX'],['US 30Y','TVC:US30Y','^TYX']];
 async function tabelaTV(itens) {
   try {
     const r = await fetch('https://scanner.tradingview.com/global/scan', {
@@ -367,8 +376,14 @@ async function tabelaTV(itens) {
     const por = {}; (j.data || []).forEach(x => { por[x.s] = x.d; });
     const out = [];
     itens.forEach(i => { const d = por[i[1]]; if (d && isFinite(d[0])) out.push({ nome: i[0], tv: i[1], preco: d[0], variacao: isFinite(d[1]) ? d[1] : 0 }); });
+    if (out.length) return out;
+    throw new Error('sem dados');
+  } catch (e) {
+    const rs = await Promise.allSettled(itens.map(i => cotacaoYahoo(i[2])));
+    const out = [];
+    rs.forEach((r, i) => { if (r.status === 'fulfilled' && isFinite(r.value.preco)) out.push({ nome: itens[i][0], tv: itens[i][1], ...r.value }); });
     return out;
-  } catch (e) { return []; }
+  }
 }
 
 async function agenda() {
@@ -441,8 +456,8 @@ async function atualizar() {
 }
 
 async function buscar() {
-  const [m, a, c, ac, j, eu, fu] = await Promise.allSettled([
-    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS),
+  const [m, a, c, ac, j, eu, fu, am, mo, ti] = await Promise.allSettled([
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -455,7 +470,7 @@ async function buscar() {
     manchetes: pega(m, cache.manchetes),
     agenda: pega(a, cache.agenda),
     acoes: acoesLista,
-    juros: pega(j, cache.juros), europa: pega(eu, cache.europa), futuros: pega(fu, cache.futuros),
+    juros: pega(j, cache.juros), europa: pega(eu, cache.europa), futuros: pega(fu, cache.futuros), america: pega(am, cache.america), moedas: pega(mo, cache.moedas), titulos: pega(ti, cache.titulos),
   };
   return cache;
 }
