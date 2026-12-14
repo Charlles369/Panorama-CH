@@ -152,7 +152,7 @@ function alternarVoz(){vozAuto=!vozAuto;localStorage.setItem('panorama-voz-auto'
 function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;ultimaLeituraFalada=t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.98;u.pitch=1;const vozes=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));const boa=vozes.find(v=>/natural|neural|google|maria|francisca|antonio/i.test(v.name))||vozes[0];if(boa)u.voice=boa;speechSynthesis.speak(u);}
 atualizarBotaoVoz();
 lerIA();setInterval(lerIA,5*60*1000);
-relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
+relogio();setInterval(relogio,30000);carregar();setInterval(carregar,15*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
@@ -473,7 +473,7 @@ function essencial(cotacoes, acoesLista) {
 
 let atualizando = null;
 async function atualizar() {
-  if (Date.now() - cache.quando < 60 * 1000) return cache;
+  if (Date.now() - cache.quando < 15 * 1000) return cache;
   // Ja tem dados: responde com eles e atualiza em segundo plano,
   // para fonte lenta nao travar a pagina.
   if (cache.quando) {
