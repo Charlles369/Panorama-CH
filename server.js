@@ -14,7 +14,7 @@ main{max-width:1680px;margin:auto;padding:12px}
 .cot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .card{background:#1d2733;border-radius:8px;padding:10px 12px;color:#e6edf3;text-decoration:none;min-width:118px}
 .card:hover{outline:1px solid #f5820b}.pos{color:#35d05a}.neg{color:#ff4d4d}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#acoes-bloco{grid-column:span 2}#manchetes-bloco{grid-column:span 1}#agenda-bloco{grid-column:span 2}@media(max-width:900px){.grid{grid-template-columns:1fr}#acoes-bloco,#manchetes-bloco,#agenda-bloco{grid-column:span 1}}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#acoes-bloco{grid-column:span 2}#manchetes-bloco{grid-column:span 1}#agenda-bloco{grid-column:span 2}@media(max-width:900px){.grid{grid-template-columns:1fr}#acoes-bloco,#manchetes-bloco,#agenda-bloco{grid-column:span 1}}
 section{background:#1c1c1e;border:1px solid #333;border-radius:14px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}section h2{text-align:center}section h2:before{content:'▣ ';color:#ff3b30}.mover{float:right;background:#333;color:#fff;border:0;border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:4px}
 h2{margin:0 0 10px;font-size:18px}ul{list-style:none;margin:0;padding:0}li{margin:10px 0;line-height:1.35}
 li a{color:#e6edf3;text-decoration:none}li a:hover{color:#f5820b}small{color:#9fb0c0}
@@ -32,7 +32,7 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-</style></head><body>
+#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}</style></head><body>
 <header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
