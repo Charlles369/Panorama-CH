@@ -524,7 +524,7 @@ async function leituraIA(forcar) {
   try {
   const d = await atualizar();
   const resumo = JSON.stringify({ essencial: d.essencial, cotacoes: d.cotacoes, acoes: d.acoes, europa: d.europa, futuros: d.futuros, manchetes: (d.manchetes || []).slice(0, 15).map(m => m.titulo), agenda: d.agenda });
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
     body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH. Leia os dados e escreva em português simples, em até 5 frases curtas: o que está acontecendo, o que move o Nasdaq agora, riscos do calendário e viés de abertura. Não garanta direção. Dados: ' + resumo }] }] }),
     signal: AbortSignal.timeout(20000),
