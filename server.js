@@ -257,7 +257,7 @@ async function cotacaoYahoo(simbolo) {
     { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(4000) })).json();
   const m = j.chart.result[0].meta;
   const ant = m.chartPreviousClose;
-  const preco = Number.isFinite(m.preMarketPrice) ? m.preMarketPrice : (Number.isFinite(m.postMarketPrice) ? m.postMarketPrice : m.regularMarketPrice);
+  const preco = Number.isFinite(m.fulldayPrice) ? m.fulldayPrice : m.regularMarketPrice;
   return { preco, variacao: ant ? (preco - ant) / ant * 100 : 0 };
 }
 
