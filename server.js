@@ -521,7 +521,7 @@ async function leituraIA(forcar) {
   if (!chave) return { texto: 'Falta colocar a chave gratuita do Gemini no Render (GEMINI_API_KEY).', hora: '' };
   const d = await atualizar();
   const resumo = JSON.stringify({ essencial: d.essencial, cotacoes: d.cotacoes, acoes: d.acoes, europa: d.europa, futuros: d.futuros, manchetes: (d.manchetes || []).slice(0, 15).map(m => m.titulo), agenda: d.agenda });
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + chave, {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=' + chave, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH. Leia os dados e escreva em português simples, em até 5 frases curtas: o que está acontecendo, o que move o Nasdaq agora, riscos do calendário e viés de abertura. Não garanta direção. Dados: ' + resumo }] }] }),
     signal: AbortSignal.timeout(20000),
