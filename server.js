@@ -43,14 +43,14 @@ footer{color:#9fb0c0;margin-top:16px}
 <section><h2>Agenda EUA — alto e médio impacto</h2>
 <input type="search" id="busca-agenda" placeholder="Buscar evento...">
 <ul id="agenda"></ul></section>
-<section><h2>Ações que movem o Nasdaq</h2>
-<div class="mapa" id="mapa"></div>
+<section><h2>Ações que movem o Nasdaq — pré-mercado</h2>
+<p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
 <section><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
 <small id="atualizado"></small></footer>
-</main><div id="google_translate_element"></div><script>document.cookie='googtrans=/en/pt;path=/';function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'pt',autoDisplay:false},'google_translate_element');}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</main><div id="google_translate_element"></div><script>document.cookie='googtrans=/en/pt;path=/';function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'pt',autoDisplay:false},'google_translate_element');var n=0;var t=setInterval(function(){if(window.forcarTraducao()||++n>20)clearInterval(t);},500);}window.forcarTraducao=function(){var c=document.querySelector('.goog-te-combo');if(c&&c.value!=='pt'){c.value='pt';c.dispatchEvent(new Event('change'));}return !!c;};</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script>
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tv=s=>'https://www.tradingview.com/symbols/'+s.replace(':','-')+'/';
@@ -98,9 +98,12 @@ async function carregar(){try{
  document.getElementById('atualizado').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');
  document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
  renderCotacoes(d.cotacoes);
- renderFiltros();renderManchetes();renderAgenda();
+ renderFiltros();renderManchetes();renderAgenda();if(window.forcarTraducao)setTimeout(window.forcarTraducao,800);
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
-  '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'</a>').join('');
+  '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'<br><small>'+a.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'</small></a>').join('');
+ const altasN=d.acoes.filter(a=>a.variacao>0).length,baixasN=d.acoes.filter(a=>a.variacao<0).length;
+ const media=d.acoes.length?d.acoes.reduce((t,a)=>t+a.variacao,0)/d.acoes.length:0;
+ document.getElementById('premercado').innerHTML=d.acoes.length?('<b>Leitura do pré-mercado:</b> '+altasN+' em alta, '+baixasN+' em baixa, média <span class="'+cls(media)+'">'+pct(media)+'</span> — '+(media>0.25?'viés comprador antes da abertura':media<-0.25?'viés vendedor antes da abertura':'mercado equilibrado antes da abertura')+'.'):'';
  const ord=[...d.acoes].sort((x,y)=>y.variacao-x.variacao);
  document.getElementById('altas').textContent=ord.length?'Maiores altas: '+ord.slice(0,3).map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
  document.getElementById('baixas').textContent=ord.length?'Maiores baixas: '+ord.slice(-3).reverse().map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
@@ -301,13 +304,40 @@ const ACOES = ['NVDA','AAPL','MSFT','AMZN','META','AVGO','TSLA','GOOGL','NFLX','
   'MU','COST','PEP','CSCO','QCOM','AMGN','INTU','TMUS'];
 
 async function acoes() {
-  const rs = await Promise.allSettled(ACOES.map(t => cotacaoYahoo(t)));
-  const out = [];
-  rs.forEach((r, i) => {
-    if (r.status === 'fulfilled' && isFinite(r.value.preco))
-      out.push({ ticker: ACOES[i], ...r.value });
-  });
-  return out;
+  try {
+    const r = await fetch('https://scanner.tradingview.com/global/scan', {
+      method: 'POST',
+      headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        symbols: { tickers: ACOES.map(t => 'NASDAQ:' + t), query: { types: [] } },
+        columns: ['close', 'change', 'premarket_close', 'premarket_change', 'postmarket_close', 'postmarket_change'],
+      }),
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!r.ok) throw new Error('TradingView ' + r.status);
+    const j = await r.json();
+    const porSimbolo = {};
+    (j.data || []).forEach(x => { porSimbolo[x.s] = x.d; });
+    const out = [];
+    ACOES.forEach(t => {
+      const d = porSimbolo['NASDAQ:' + t];
+      if (!d) return;
+      // Pre-mercado quando existe; senao pos-mercado; senao fechamento regular.
+      const preco = isFinite(d[2]) ? d[2] : (isFinite(d[4]) ? d[4] : d[0]);
+      const variacao = isFinite(d[3]) ? d[3] : (isFinite(d[5]) ? d[5] : d[1]);
+      if (isFinite(preco)) out.push({ ticker: t, preco, variacao: isFinite(variacao) ? variacao : 0 });
+    });
+    if (out.length >= 10) return out;
+    throw new Error('TradingView acoes incompleto');
+  } catch (e) {
+    const rs = await Promise.allSettled(ACOES.map(t => cotacaoYahoo(t)));
+    const out = [];
+    rs.forEach((r, i) => {
+      if (r.status === 'fulfilled' && isFinite(r.value.preco))
+        out.push({ ticker: ACOES[i], ...r.value });
+    });
+    return out;
+  }
 }
 
 async function agenda() {
