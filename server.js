@@ -530,7 +530,7 @@ async function leituraIA(forcar) {
   });
   const j = await r.json();
   const texto = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(x => x.text).join(' ');
-  cacheIA = { quando: Date.now(), texto: texto || 'A IA não respondeu agora, tenta de novo em alguns minutos.', hora: new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
+  cacheIA = { quando: Date.now(), texto: texto || ('A IA não respondeu: ' + ((j.error && j.error.message) || r.status)), hora: new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
   return cacheIA;
 }
 const servidor = http.createServer(async (req, res) => {
