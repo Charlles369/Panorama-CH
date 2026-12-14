@@ -32,13 +32,53 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{min-height:100vh}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}body{font-family:Inter,Arial,sans-serif}.tabela{font-size:12px!important}.tabela td,.tabela th{padding:3px 5px!important}section h2{font-size:14px!important;text-align:left}</style></head><body>
+#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{min-height:100vh}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}body{font-family:Inter,Arial,sans-serif}.tabela{font-size:12px!important}.tabela td,.tabela th{padding:3px 5px!important}section h2{font-size:14px!important;text-align:left}
+.mock{display:grid;grid-template-columns:1.08fr .96fr .96fr;gap:10px;margin-bottom:12px}
+@media(max-width:1000px){.mock{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,#0a1220,#070d18);border:1px solid #26364d;border-radius:16px;padding:14px;overflow:hidden}
+.panel.ia{border-color:#4b3a8f;box-shadow:0 0 0 1px #2b2160,0 8px 30px rgba(60,40,180,.25)}
+.panel h3{margin:0 0 4px;font-size:22px;letter-spacing:.5px}.panel .sub{color:#8fa3ba;font-size:12px;margin-bottom:10px}
+.dec{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:8px;margin-bottom:10px}
+.dec>div{background:#0d1626;border:1px solid #26364d;border-radius:10px;padding:10px}
+.dec .big{font-size:26px;font-weight:800;color:#f5c542}.dec small{color:#8fa3ba;text-transform:uppercase;letter-spacing:1px}
+canvas.graf{width:100%;height:300px;display:block;background:#081020;border-radius:10px}
+canvas.spark{width:100%;height:54px;display:block}
+.cruz{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:10px;margin:10px 0}
+.cruz b{font-size:16px}.cruz p{margin:4px 0;color:#aebdd0;font-size:13px}
+.eurow{display:grid;grid-template-columns:86px 1fr 92px 62px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1b2940;font-size:13px}
+.eurow canvas{width:100%;height:30px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.duo>div{background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:10px}
+.duo .v{font-size:24px;font-weight:800}
+.mini-manchete{padding:8px 0;border-bottom:1px solid #1b2940;font-size:13px}.mini-manchete a{color:#e6edf3;text-decoration:none}
+.term{height:14px;border-radius:8px;background:linear-gradient(90deg,#e5484d,#f5a623,#35d05a);position:relative;margin:10px 0 4px}
+.term i{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border-radius:2px}
+#leitura-ia{font-size:15px;line-height:1.5;background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:12px;margin:10px 0}
+</style></head><body>
 <header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<div class="grid"><section id="ia-bloco"><h2>Leitura da IA — cruzando o mundo</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
-
+<div class="mock">
+<div class="panel"><h3>MATRIX CH <span style="color:#35d05a">× NASDAQ</span></h3><div class="sub">Gráfico do Nasdaq ao vivo · decisão/delta do Matrix entram quando o NinjaTrader conectar</div>
+<div class="dec"><div><small>Decisão</small><div class="big">AGUARDE</div><span style="color:#8fa3ba;font-size:12px">Matrix ainda não conectado ao site</span></div>
+<div><small>Nasdaq</small><div class="big" id="mock-nq" style="color:#e6edf3">—</div><span id="mock-nq-var"></span></div>
+<div><small>Máx / Mín do dia</small><div id="mock-maxmin" style="font-weight:700;margin-top:8px">—</div></div></div>
+<canvas id="grafico-nasdaq" class="graf" width="700" height="340"></canvas><iframe id="tv-fallback" title="Gráfico Nasdaq TradingView" style="display:none;width:100%;height:340px;border:0;border-radius:10px" src="https://www.tradingview.com/widgetembed/?symbol=FOREXCOM%3ANSXUSD&interval=5&theme=dark&style=1&locale=br&hide_side_toolbar=1&allow_symbol_change=0"></iframe><div id="grafico-info" style="color:#8fa3ba;font-size:12px;margin-top:6px"></div></div>
+<div class="panel ia"><h3><span style="color:#5aa2ff">IA</span> CRUZAMENTO</h3><div class="sub">Cruzando o que acontece no mundo para o seu scalping no MNQ</div>
+<div class="cruz"><div><b id="cruz-acoes-t">Ações do Nasdaq</b><p id="cruz-acoes">Carregando...</p></div><canvas id="spark-nq" class="spark" width="220" height="80"></canvas></div>
+<div class="cruz"><div><b>Juros e dólar</b><p id="cruz-juros">Carregando...</p></div><canvas id="spark-juros" class="spark" width="220" height="80"></canvas></div>
+<div class="cruz"><div><b>Manchete que importa</b><p id="cruz-manchete">Carregando...</p></div><canvas id="spark-dxy" class="spark" width="220" height="80"></canvas></div>
+<div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small>
+<button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button>
+<div style="margin-top:14px"><small style="color:#8fa3ba;letter-spacing:1px">TERMÔMETRO DO MUNDO</small><div class="term"><i id="term-marca" style="left:50%"></i></div>
+<div style="display:flex;justify-content:space-between;font-size:12px"><span class="neg">Pessimismo</span><b id="term-num">—</b><span class="pos">Otimismo</span></div></div></div>
+<div class="panel"><h3>PANORAMA</h3><div class="sub">Europa · dólar · juros · manchetes — ao vivo</div>
+<div id="mock-europa"></div>
+<div class="duo"><div><small style="color:#8fa3ba">DÓLAR · DXY</small><div class="v" id="mock-dxy">—</div><canvas id="spark-dxy2" class="spark" width="220" height="70"></canvas></div>
+<div><small style="color:#8fa3ba">JUROS · US 10Y</small><div class="v" id="mock-us10y">—</div><canvas id="spark-us10y" class="spark" width="220" height="70"></canvas></div></div>
+<b>Manchetes</b><div id="mock-manchetes"></div></div>
+</div>
+<div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
@@ -107,7 +147,7 @@ async function carregar(){try{
  const d=await (await fetch('/api/dados')).json();dados=d;
  document.getElementById('atualizado').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');
  document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
- renderCotacoes(d.cotacoes);
+ renderCotacoes(d.cotacoes);renderMock(d);
  renderFiltros();renderManchetes();renderAgenda();if(window.forcarTraducao)setTimeout(window.forcarTraducao,800);
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
   '<a class="tile" style="'+corTile(a.variacao)+';grid-column:span '+(a.ticker==='AAPL'||a.ticker==='MSFT'?2:1)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'<br><small>'+a.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'</small></a>').join('');
@@ -152,12 +192,60 @@ function alternarVoz(){vozAuto=!vozAuto;localStorage.setItem('panorama-voz-auto'
 function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;ultimaLeituraFalada=t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.98;u.pitch=1;const vozes=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));const boa=vozes.find(v=>/natural|neural|google|maria|francisca|antonio/i.test(v.name))||vozes[0];if(boa)u.voice=boa;speechSynthesis.speak(u);}
 atualizarBotaoVoz();
 lerIA();setInterval(lerIA,5*60*1000);
-relogio();setInterval(relogio,30000);carregar();setInterval(carregar,15*1000);
+relogio();setInterval(relogio,30000);let histNasdaq=[];
+
+function spark(id,serie){const c=document.getElementById(id);if(!c||!serie||serie.length<2)return;const x=c.getContext('2d');
+ x.clearRect(0,0,c.width,c.height);const min=Math.min(...serie),max=Math.max(...serie),rg=(max-min)||1;
+ const sobe=serie[serie.length-1]>=serie[0];x.strokeStyle=sobe?'#35d05a':'#ff4d4d';x.lineWidth=2.5;x.beginPath();
+ serie.forEach((p,i)=>{const px=i/(serie.length-1)*(c.width-6)+3,py=c.height-6-((p-min)/rg)*(c.height-12);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+ x.lineTo(c.width-3,c.height);x.lineTo(3,c.height);x.closePath();x.fillStyle=sobe?'rgba(53,208,90,.15)':'rgba(255,77,77,.15)';x.fill();}
+function desenharCandles(candles){const c=document.getElementById('grafico-nasdaq');if(!c||!candles||candles.length<2)return;
+ const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const max=Math.max(...candles.map(k=>k[1])),min=Math.min(...candles.map(k=>k[2])),rg=(max-min)||1;
+ const Y=v=>c.height-24-((v-min)/rg)*(c.height-48);
+ x.strokeStyle='rgba(120,150,190,.18)';x.lineWidth=1;x.fillStyle='#8fa3ba';x.font='13px Arial';
+ for(let i=0;i<=4;i++){const v=min+rg*i/4,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(c.width-74,y);x.stroke();x.fillText(v.toLocaleString('pt-BR',{maximumFractionDigits:0}),c.width-68,y+4);}
+ const w=(c.width-84)/candles.length;
+ candles.forEach((k,i)=>{const cx=6+i*w+w/2,cor=k[3]>=k[0]?'#35d05a':'#ff4d4d';x.strokeStyle=cor;x.fillStyle=cor;
+  x.beginPath();x.moveTo(cx,Y(k[1]));x.lineTo(cx,Y(k[2]));x.stroke();
+  const y1=Y(Math.max(k[0],k[3])),y2=Y(Math.min(k[0],k[3]));x.fillRect(cx-Math.max(w*0.32,1.5),y1,Math.max(w*0.64,3),Math.max(y2-y1,2));});
+ const ult=candles[candles.length-1][3];x.strokeStyle='#f5c542';x.setLineDash([6,5]);x.beginPath();x.moveTo(0,Y(ult));x.lineTo(c.width-74,Y(ult));x.stroke();x.setLineDash([]);
+ x.fillStyle='#f5c542';x.fillRect(c.width-72,Y(ult)-11,70,22);x.fillStyle='#111';x.font='bold 13px Arial';
+ x.fillText(ult.toLocaleString('pt-BR',{maximumFractionDigits:0}),c.width-66,Y(ult)+4);}
+function renderMock(d){try{
+ const nq=(d.cotacoes||[]).find(c=>c.nome==='Nasdaq 100'),dxy=(d.cotacoes||[]).find(c=>c.nome==='DXY'),ju=(d.cotacoes||[]).find(c=>c.nome==='Juros 10 anos'),vix=(d.cotacoes||[]).find(c=>c.nome==='VIX');
+ const ser=d.series||{};
+ if(nq){document.getElementById('mock-nq').textContent=nq.preco.toLocaleString('pt-BR',{maximumFractionDigits:0});
+  const e=document.getElementById('mock-nq-var');e.textContent=pct(nq.variacao);e.className=cls(nq.variacao);}
+ if(ser.nasdaqCandles&&ser.nasdaqCandles.length>1){desenharCandles(ser.nasdaqCandles);}else{document.getElementById('grafico-nasdaq').style.display='none';document.getElementById('tv-fallback').style.display='block';document.getElementById('grafico-info').textContent='Gráfico do Nasdaq pelo TradingView (5 minutos).';}
+ if(ser.nasdaqCandles&&ser.nasdaqCandles.length){const mx=Math.max(...ser.nasdaqCandles.map(k=>k[1])),mn=Math.min(...ser.nasdaqCandles.map(k=>k[2]));
+  document.getElementById('mock-maxmin').innerHTML='<span class="pos">'+mx.toLocaleString('pt-BR',{maximumFractionDigits:0})+'</span> / <span class="neg">'+mn.toLocaleString('pt-BR',{maximumFractionDigits:0})+'</span>';
+  document.getElementById('grafico-info').textContent='Candles de 5 minutos do Nasdaq (fonte gratuita, pequeno atraso). Linha amarela: último preço.';}
+ spark('spark-nq',ser.nasdaq);spark('spark-juros',ser.juros);spark('spark-dxy',ser.dxy);spark('spark-dxy2',ser.dxy);spark('spark-us10y',ser.juros);
+ const ac=d.acoes||[],media=ac.length?ac.reduce((t,a)=>t+a.variacao,0)/ac.length:0;
+ const altas=ac.filter(a=>a.variacao>0).length,baixas=ac.filter(a=>a.variacao<0).length;
+ document.getElementById('cruz-acoes').textContent=ac.length?(altas+' em alta, '+baixas+' em baixa, média '+pct(media)+' — '+(media>0.25?'ações empurrando o Nasdaq para cima':media<-0.25?'ações segurando o Nasdaq':'ações sem direção clara')+'.'):'Sem dados das ações agora.';
+ document.getElementById('cruz-juros').textContent=(ju&&dxy)?('Juros 10 anos '+ju.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% ('+pct(ju.variacao)+') e DXY '+dxy.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+' ('+pct(dxy.variacao)+') — '+(ju.variacao>0&&dxy.variacao>0?'pressão contra o Nasdaq':ju.variacao<0&&dxy.variacao<0?'alívio para o Nasdaq':'sinais mistos para o Nasdaq')+'.'):'Sem dados de juros/dólar agora.';
+ const m0=(d.manchetes||[])[0];
+ document.getElementById('cruz-manchete').textContent=m0?(m0.titulo+' ('+m0.fonte+', '+m0.horaFmt+')'):'Sem manchete agora.';
+ if(dxy)document.getElementById('mock-dxy').innerHTML=dxy.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+' <span class="'+cls(dxy.variacao)+'" style="font-size:14px">'+pct(dxy.variacao)+'</span>';
+ if(ju)document.getElementById('mock-us10y').innerHTML=ju.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% <span class="'+cls(ju.variacao)+'" style="font-size:14px">'+pct(ju.variacao)+'</span>';
+ const mapaEu={'Euro Stoxx 50':'stoxx','FTSE 100':'ftse','DAX':'dax','CAC 40':'cac'};
+ document.getElementById('mock-europa').innerHTML=(d.europa||[]).slice(0,4).map(e=>
+  '<div class="eurow"><b>'+esc(e.nome)+'</b><canvas id="eu-'+(mapaEu[e.nome]||'')+'" width="180" height="40"></canvas><span style="text-align:right">'+e.preco.toLocaleString('pt-BR',{maximumFractionDigits:0})+'</span><span class="'+cls(e.variacao)+'" style="text-align:right">'+pct(e.variacao)+'</span></div>').join('');
+ Object.entries(mapaEu).forEach(([nome,chave])=>spark('eu-'+chave,ser[chave]));
+ document.getElementById('mock-manchetes').innerHTML=(d.manchetes||[]).slice(0,4).map(m=>
+  '<div class="mini-manchete"><small>'+esc(m.horaFmt)+' · '+esc(m.fonte)+'</small><br><a href="'+esc(m.link)+'" target="_blank" rel="noopener">'+esc(m.titulo)+'</a></div>').join('');
+ let score=50+media*12+(nq?nq.variacao*8:0)-(vix?vix.variacao*1.5:0);score=Math.max(3,Math.min(97,Math.round(score)));
+ document.getElementById('term-marca').style.left='calc('+score+'% - 2px)';
+ document.getElementById('term-num').textContent=score+' · '+(score>=60?'Otimista':score<=40?'Cauteloso':'Neutro');
+}catch(e){}}
+carregar();setInterval(carregar,15*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>`;
 
-let cache = { quando: 0, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
+let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
   .replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
@@ -264,6 +352,30 @@ async function cotacaoYahoo(simbolo) {
 
 // Busca uma lista [[simboloYahoo, nome, simboloTradingView, unidade?], ...] em paralelo,
 // descartando as que falharem.
+
+async function serieYahoo(simbolo) {
+  const j = await (await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' +
+    encodeURIComponent(simbolo) + '?range=1d&interval=5m',
+    { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(6000) })).json();
+  const r = j.chart.result[0], q = r.indicators.quote[0];
+  const candles = [];
+  for (let i = 0; i < (r.timestamp || []).length; i++) {
+    const k = [q.open[i], q.high[i], q.low[i], q.close[i]];
+    if (k.every(Number.isFinite)) candles.push(k);
+  }
+  return candles.slice(-60);
+}
+async function buscarSeries() {
+  const defs = [['nasdaq','NQ=F'],['dxy','DX-Y.NYB'],['juros','^TNX'],['stoxx','^STOXX50E'],['ftse','^FTSE'],['dax','^GDAXI'],['cac','^FCHI']];
+  const rs = await Promise.allSettled(defs.map(d => serieYahoo(d[1])));
+  const out = {};
+  rs.forEach((r, i) => { if (r.status === 'fulfilled' && r.value.length > 1) {
+    out[defs[i][0]] = r.value.map(k => k[3]);
+    if (defs[i][0] === 'nasdaq') out.nasdaqCandles = r.value;
+  }});
+  return out;
+}
+
 async function listaYahoo(itens) {
   const rs = await Promise.allSettled(itens.map(i => cotacaoYahoo(i[0])));
   const out = [];
@@ -488,8 +600,8 @@ async function atualizar() {
 }
 
 async function buscar() {
-  const [m, a, c, ac, j, eu, fu, am, mo, ti, pr, me, cr, em] = await Promise.allSettled([
-    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS), tabelaTV(PRINCIPAIS), tabelaTV(METAIS), tabelaTV(CRYPTOS), tabelaTV(EMERGENTES),
+  const [m, a, c, ac, j, eu, fu, am, mo, ti, pr, me, cr, em, se] = await Promise.allSettled([
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS), tabelaTV(PRINCIPAIS), tabelaTV(METAIS), tabelaTV(CRYPTOS), tabelaTV(EMERGENTES), buscarSeries(),
   ]);
   const pega = (r, anterior) =>
     (r.status === 'fulfilled' && r.value.length) ? r.value : anterior;
@@ -497,6 +609,7 @@ async function buscar() {
   const acoesLista = pega(ac, cache.acoes);
   cache = {
     quando: Date.now(),
+    series: (se.status === 'fulfilled' && se.value.nasdaq) ? se.value : (cache.series || {}),
     essencial: essencial(cotacoes, acoesLista),
     cotacoes,
     manchetes: pega(m, cache.manchetes),
