@@ -37,7 +37,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button></section>
+<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button></section>
 <div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
@@ -146,6 +146,7 @@ function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos
 tamanhosBlocos();
 organizarBlocos();
 async function lerIA(forcar){try{const r=await (await fetch('/api/ia'+(forcar?'?forcar=1':''))).json();document.getElementById('leitura-ia').textContent=r.texto||'Sem leitura agora.';document.getElementById('ia-hora').textContent=r.hora?'Leitura das '+r.hora:'';}catch(e){document.getElementById('leitura-ia').textContent='IA indisponível agora.';}}
+function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;speechSynthesis.speak(u);}
 lerIA();setInterval(lerIA,5*60*1000);
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
