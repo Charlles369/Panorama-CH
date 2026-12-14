@@ -291,7 +291,7 @@ const COTACOES = [
 // responder, cai para a fonte gratuita anterior (Bitcoin via Coinbase).
 let cacheCot = { quando: 0, lista: [] };
 async function cotacoesTradingView() {
-  const r = await fetch('https://scanner.tradingview.com/global/scan', {
+  const r = await fetch('https://scanner.tradingview.com/america/scan', {
     method: 'POST',
     headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -307,8 +307,8 @@ async function cotacoesTradingView() {
   const lista = [];
   COTACOES.forEach(c => {
     const d = porSimbolo[c[2]];
-    if (d && isFinite(d[0]))
-      lista.push({ nome: c[1], tv: c[2], unidade: '', preco: d[0], variacao: isFinite(d[1]) ? d[1] : 0 });
+    if (d && Number.isFinite(d[0]))
+      lista.push({ nome: c[1], tv: c[2], unidade: '', preco: d[0], variacao: Number.isFinite(d[1]) ? d[1] : 0 });
   });
   if (lista.length < COTACOES.length) throw new Error('TradingView incompleto');
   return lista;
@@ -346,7 +346,7 @@ const ACOES = ['NVDA','AAPL','MSFT','AMZN','META','AVGO','TSLA','GOOGL','NFLX','
 
 async function acoes() {
   try {
-    const r = await fetch('https://scanner.tradingview.com/global/scan', {
+    const r = await fetch('https://scanner.tradingview.com/america/scan', {
       method: 'POST',
       headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -364,10 +364,11 @@ async function acoes() {
       const d = porSimbolo['NASDAQ:' + t];
       if (!d) return;
       // Pre-mercado quando existe; senao pos-mercado; senao fechamento regular.
-      const agoraNY = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-      const pregãoAberto = agoraNY.getDay() >= 1 && agoraNY.getDay() <= 5 && (agoraNY.getHours() > 9 || (agoraNY.getHours() === 9 && agoraNY.getMinutes() >= 30)) && agoraNY.getHours() < 16;
-      const preco = pregãoAberto ? d[0] : (isFinite(d[2]) ? d[2] : (isFinite(d[4]) ? d[4] : d[0]));
-      const variacao = pregãoAberto ? d[1] : (isFinite(d[3]) ? d[3] : (isFinite(d[5]) ? d[5] : d[1]));
+      const partesNY = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
+      const horaNY = Number(partesNY.hour) % 24, minutoNY = Number(partesNY.minute);
+      const pregãoAberto = !['Sat', 'Sun'].includes(partesNY.weekday) && (horaNY > 9 || (horaNY === 9 && minutoNY >= 30)) && horaNY < 16;
+      const preco = pregãoAberto ? d[0] : (Number.isFinite(d[2]) ? d[2] : (Number.isFinite(d[4]) ? d[4] : d[0]));
+      const variacao = pregãoAberto ? d[1] : (Number.isFinite(d[3]) ? d[3] : (Number.isFinite(d[5]) ? d[5] : d[1]));
       if (isFinite(preco)) out.push({ ticker: t, preco, variacao: isFinite(variacao) ? variacao : 0 });
     });
     if (out.length >= 10) return out;
@@ -394,7 +395,7 @@ const CRYPTOS = [['Bitcoin','BITSTAMP:BTCUSD','BTC-USD'],['Ethereum','BITSTAMP:E
 const EMERGENTES = [['Índia Sensex','TVC:SENSEX','^BSESN'],['China SSE','TVC:SHCOMP','000001.SS'],['Coreia KOSPI','TVC:KOSPI','^KS11'],['Turquia BIST','TVC:BIST100','XU100.IS']];
 async function tabelaTV(itens) {
   try {
-    const r = await fetch('https://scanner.tradingview.com/global/scan', {
+    const r = await fetch('https://scanner.tradingview.com/america/scan', {
       method: 'POST',
       headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
       body: JSON.stringify({ symbols: { tickers: itens.map(i => i[1]), query: { types: [] } }, columns: ['close', 'change'] }),
@@ -404,7 +405,7 @@ async function tabelaTV(itens) {
     const j = await r.json();
     const por = {}; (j.data || []).forEach(x => { por[x.s] = x.d; });
     const out = [];
-    itens.forEach(i => { const d = por[i[1]]; if (d && isFinite(d[0])) out.push({ nome: i[0], tv: i[1], preco: d[0], variacao: isFinite(d[1]) ? d[1] : 0 }); });
+    itens.forEach(i => { const d = por[i[1]]; if (d && Number.isFinite(d[0])) out.push({ nome: i[0], tv: i[1], preco: d[0], variacao: Number.isFinite(d[1]) ? d[1] : 0 }); });
     if (out.length) return out;
     throw new Error('sem dados');
   } catch (e) {
