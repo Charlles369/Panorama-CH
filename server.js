@@ -79,13 +79,13 @@ function renderManchetes(){if(!dados)return;
   esc(m.horaFmt)+' · '+esc(m.fonte)+'</small></li>').join('')
   :'<li><small>Nenhuma manchete neste filtro agora.</small></li>';}
 function renderAgenda(){if(!dados)return;
- const q=document.getElementById('busca-agenda').value.toLowerCase();
+ const busca=document.getElementById('busca-agenda');const q=busca?busca.value.toLowerCase():'';
  const lista=dados.agenda.filter(e=>e.evento.toLowerCase().includes(q));
  document.getElementById('agenda').innerHTML=lista.length?lista.map(e=>
   '<li><b class="'+(e.impacto==='High'?'alto':'medio')+'">'+esc(e.horaFmt)+
   '</b> — '+esc(e.evento)+' <small>previsão '+esc(e.previsao||'-')+' · anterior '+esc(e.anterior||'-')+'</small></li>').join('')
   :'<li><small>Sem evento na fonte para esta busca (fim de semana ou fonte fora do ar). Atualiza sozinho.</small></li>';}
-document.getElementById('busca-agenda').addEventListener('input',renderAgenda);
+const campoBusca=document.getElementById('busca-agenda');if(campoBusca)campoBusca.addEventListener('input',renderAgenda);
 function corTile(v){const i=Math.min(Math.abs(v)/4,1);
  return v>=0?'background:rgb('+Math.round(20+10*i)+','+Math.round(83+77*i)+','+Math.round(45+30*i)+')'
             :'background:rgb('+Math.round(92+60*i)+','+Math.round(43-10*i)+','+Math.round(43-10*i)+')';}
