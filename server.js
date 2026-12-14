@@ -258,7 +258,8 @@ async function cotacaoYahoo(simbolo) {
   const m = j.chart.result[0].meta;
   const ant = m.chartPreviousClose;
   const preco = Number.isFinite(m.fulldayPrice) ? m.fulldayPrice : m.regularMarketPrice;
-  return { preco, variacao: ant ? (preco - ant) / ant * 100 : 0 };
+  const base = preco !== m.regularMarketPrice && m.regularMarketPrice ? m.regularMarketPrice : ant;
+  return { preco, variacao: base ? (preco - base) / base * 100 : 0 };
 }
 
 // Busca uma lista [[simboloYahoo, nome, simboloTradingView, unidade?], ...] em paralelo,
