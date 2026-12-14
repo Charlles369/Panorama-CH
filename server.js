@@ -499,7 +499,7 @@ const servidor = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/sw.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(SW);
     return;
   }
@@ -518,7 +518,7 @@ const servidor = http.createServer(async (req, res) => {
     res.end(JSON.stringify(await atualizar()));
     return;
   }
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(HTML);
 });
 servidor.listen(PORT, () => { console.log('Panorama CH em http://localhost:' + PORT); buscar().catch(() => {}); });
