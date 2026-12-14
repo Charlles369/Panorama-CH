@@ -37,7 +37,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
+<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA — cruzando o mundo</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
 <div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
@@ -534,7 +534,7 @@ async function leituraIA(forcar) {
   const resumo = JSON.stringify({ essencial: d.essencial, cotacoes: d.cotacoes, acoes: d.acoes, europa: d.europa, futuros: d.futuros, manchetes: (d.manchetes || []).slice(0, 15).map(m => m.titulo), agenda: d.agenda });
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-    body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH. Leia os dados e escreva em português simples, em até 5 frases curtas: o que está acontecendo, o que move o Nasdaq agora, riscos do calendário e viés de abertura. Não garanta direção. Dados: ' + resumo }] }] }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH cruzando fluxo e mundo. Leia os dados e escreva em português simples, em até 5 frases curtas: o que acontece no mundo, como isso cruza com ações/futuros/dólar/juros, risco do calendário e viés para scalping no MNQ. Não repita só os números, interprete o cruzamento. Não garanta direção. Dados: ' + resumo }] }] }),
     signal: AbortSignal.timeout(20000),
   });
   const j = await r.json();
