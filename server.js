@@ -369,7 +369,7 @@ async function acoes() {
       const pregãoAberto = !['Sat', 'Sun'].includes(partesNY.weekday) && (horaNY > 9 || (horaNY === 9 && minutoNY >= 30)) && horaNY < 16;
       const preco = pregãoAberto ? d[0] : (Number.isFinite(d[2]) ? d[2] : (Number.isFinite(d[4]) ? d[4] : d[0]));
       const variacao = pregãoAberto ? d[1] : (Number.isFinite(d[3]) ? d[3] : (Number.isFinite(d[5]) ? d[5] : d[1]));
-      if (isFinite(preco)) out.push({ ticker: t, preco, variacao: isFinite(variacao) ? variacao : 0 });
+      if (isFinite(preco)) out.push({ ticker: t, preco, variacao: isFinite(variacao) ? variacao : 0, fonte: pregãoAberto ? 'ao-vivo' : 'pre-after', horaNY: horaNY + ':' + String(minutoNY).padStart(2, '0') });
     });
     if (out.length >= 10) return out;
     throw new Error('TradingView acoes incompleto');
