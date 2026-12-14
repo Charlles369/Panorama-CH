@@ -37,7 +37,7 @@ footer{color:#9fb0c0;margin-top:16px}
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button></section>
+<section id="ia-bloco" style="margin-bottom:10px"><h2>Leitura da IA</h2><div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small> <button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button></section>
 <div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
@@ -145,8 +145,12 @@ function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos
  [['L+',1,0],['L-',-1,0],['A+',0,80],['A-',0,-80]].forEach(([rot,dl,da])=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=rot;btn.title='Ajustar tamanho na grade';btn.onclick=()=>{const t=salvos[b.id]||{largura:b.id==='acoes-bloco'||b.id==='agenda-bloco'?2:1,altura:b.offsetHeight};t.largura=Math.min(5,Math.max(1,(t.largura||1)+dl));t.altura=Math.max(220,(t.altura||b.offsetHeight)+da);salvos[b.id]=t;localStorage.setItem('panorama-tamanhos',JSON.stringify(salvos));aplicar();};h.appendChild(btn);});aplicar();});}
 tamanhosBlocos();
 organizarBlocos();
-async function lerIA(forcar){try{const r=await (await fetch('/api/ia'+(forcar?'?forcar=1':''))).json();document.getElementById('leitura-ia').textContent=r.texto||'Sem leitura agora.';document.getElementById('ia-hora').textContent=r.hora?'Leitura das '+r.hora:'';}catch(e){document.getElementById('leitura-ia').textContent='IA indisponível agora.';}}
-function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;speechSynthesis.speak(u);}
+async function lerIA(forcar){try{const r=await (await fetch('/api/ia'+(forcar?'?forcar=1':''))).json();document.getElementById('leitura-ia').textContent=r.texto||'Sem leitura agora.';document.getElementById('ia-hora').textContent=r.hora?'Leitura das '+r.hora:'';if(typeof vozAuto!=='undefined'&&vozAuto&&r.texto&&r.texto!==ultimaLeituraFalada)ouvirIA();}catch(e){document.getElementById('leitura-ia').textContent='IA indisponível agora.';}}
+let vozAuto=localStorage.getItem('panorama-voz-auto')==='1';let ultimaLeituraFalada='';
+function atualizarBotaoVoz(){const b=document.getElementById('auto-voz');if(b)b.textContent='Leitura automática: '+(vozAuto?'ligada':'desligada');}
+function alternarVoz(){vozAuto=!vozAuto;localStorage.setItem('panorama-voz-auto',vozAuto?'1':'0');atualizarBotaoVoz();if(vozAuto)ouvirIA();else speechSynthesis.cancel();}
+function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;ultimaLeituraFalada=t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.98;u.pitch=1;const vozes=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));const boa=vozes.find(v=>/natural|neural|google|maria|francisca|antonio/i.test(v.name))||vozes[0];if(boa)u.voice=boa;speechSynthesis.speak(u);}
+atualizarBotaoVoz();
 lerIA();setInterval(lerIA,5*60*1000);
 relogio();setInterval(relogio,30000);carregar();setInterval(carregar,60*1000);
 setInterval(atualizarCotacoes,10*1000);
