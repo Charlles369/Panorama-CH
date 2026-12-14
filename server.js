@@ -519,19 +519,24 @@ const SW = "self.addEventListener('install',e=>self.skipWaiting());"
 let cacheIA = { quando: 0, texto: '', hora: '' };
 async function leituraIA(forcar) {
   if (!forcar && Date.now() - cacheIA.quando < 5 * 60 * 1000 && cacheIA.texto) return cacheIA;
-  const chave = process.env.GEMINI_API_KEY;
+  const chave = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   if (!chave) return { texto: 'Falta colocar a chave gratuita do Gemini no Render (GEMINI_API_KEY).', hora: '' };
+  try {
   const d = await atualizar();
   const resumo = JSON.stringify({ essencial: d.essencial, cotacoes: d.cotacoes, acoes: d.acoes, europa: d.europa, futuros: d.futuros, manchetes: (d.manchetes || []).slice(0, 15).map(m => m.titulo), agenda: d.agenda });
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=' + chave, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
     body: JSON.stringify({ contents: [{ parts: [{ text: 'Você é analista do Panorama CH. Leia os dados e escreva em português simples, em até 5 frases curtas: o que está acontecendo, o que move o Nasdaq agora, riscos do calendário e viés de abertura. Não garanta direção. Dados: ' + resumo }] }] }),
     signal: AbortSignal.timeout(20000),
   });
   const j = await r.json();
   const texto = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(x => x.text).join(' ');
-  cacheIA = { quando: Date.now(), texto: texto || ('A IA não respondeu: ' + ((j.error && j.error.message) || r.status)), hora: new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
+  const tipoChave = chave.startsWith('AQ.') ? 'nova (AQ.)' : chave.startsWith('AIza') ? 'antiga (AIza)' : 'formato não reconhecido';
+  cacheIA = { quando: Date.now(), texto: texto || ('A IA não respondeu: ' + ((j.error && j.error.message) || r.status) + ' [diagnóstico seguro: chave ' + tipoChave + ', ' + chave.length + ' caracteres]'), hora: new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
   return cacheIA;
+  } catch (e) {
+    return { texto: 'A IA não respondeu agora (' + (e && e.message ? e.message : 'erro de rede') + '). Tenta Atualizar leitura de novo em instantes.', hora: '' };
+  }
 }
 const servidor = http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/ia')) {
