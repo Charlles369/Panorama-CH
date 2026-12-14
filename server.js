@@ -110,7 +110,7 @@ async function carregar(){try{
  renderCotacoes(d.cotacoes);
  renderFiltros();renderManchetes();renderAgenda();if(window.forcarTraducao)setTimeout(window.forcarTraducao,800);
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
-  '<a class="tile" style="'+corTile(a.variacao)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'<br><small>'+a.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'</small></a>').join('');
+  '<a class="tile" style="'+corTile(a.variacao)+';grid-column:span '+(a.ticker==='AAPL'||a.ticker==='MSFT'?2:1)+'" href="'+tv('NASDAQ:'+a.ticker)+'" target="_blank" rel="noopener"><b>'+a.ticker+'</b><br>'+pct(a.variacao)+'<br><small>'+a.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+'</small></a>').join('');
  const altasN=d.acoes.filter(a=>a.variacao>0).length,baixasN=d.acoes.filter(a=>a.variacao<0).length;
  const media=d.acoes.length?d.acoes.reduce((t,a)=>t+a.variacao,0)/d.acoes.length:0;
  document.getElementById('premercado').innerHTML=d.acoes.length?('<b>Leitura do pré-mercado:</b> '+altasN+' em alta, '+baixasN+' em baixa, média <span class="'+cls(media)+'">'+pct(media)+'</span> — '+(media>0.25?'viés comprador antes da abertura':media<-0.25?'viés vendedor antes da abertura':'mercado equilibrado antes da abertura')+'.'):'';
@@ -359,8 +359,10 @@ async function acoes() {
       const d = porSimbolo['NASDAQ:' + t];
       if (!d) return;
       // Pre-mercado quando existe; senao pos-mercado; senao fechamento regular.
-      const preco = isFinite(d[2]) ? d[2] : (isFinite(d[4]) ? d[4] : d[0]);
-      const variacao = isFinite(d[3]) ? d[3] : (isFinite(d[5]) ? d[5] : d[1]);
+      const agoraNY = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      const pregãoAberto = agoraNY.getDay() >= 1 && agoraNY.getDay() <= 5 && (agoraNY.getHours() > 9 || (agoraNY.getHours() === 9 && agoraNY.getMinutes() >= 30)) && agoraNY.getHours() < 16;
+      const preco = pregãoAberto ? d[0] : (isFinite(d[2]) ? d[2] : (isFinite(d[4]) ? d[4] : d[0]));
+      const variacao = pregãoAberto ? d[1] : (isFinite(d[3]) ? d[3] : (isFinite(d[5]) ? d[5] : d[1]));
       if (isFinite(preco)) out.push({ ticker: t, preco, variacao: isFinite(variacao) ? variacao : 0 });
     });
     if (out.length >= 10) return out;
