@@ -230,7 +230,32 @@ function renderMock(d){try{
 carregar();setInterval(carregar,15*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-</script></body></html>`;
+</script>
+<script>
+(function(){
+const secs=[...document.querySelectorAll('section,.panel')];
+secs.forEach((el,i)=>{el.dataset.pos=el.id||('bloco'+i);el.style.resize='both';el.style.overflow='auto';});
+function salvar(){const o={};secs.forEach(el=>{if(el.style.position==='absolute')o[el.dataset.pos]={l:el.style.left,t:el.style.top,w:el.style.width,h:el.style.height};});localStorage.setItem('panorama-posicoes',JSON.stringify(o));}
+try{const o=JSON.parse(localStorage.getItem('panorama-posicoes')||'{}');secs.forEach(el=>{const v=o[el.dataset.pos];if(v){el.style.position='absolute';el.style.left=v.l;el.style.top=v.t;el.style.width=v.w;el.style.height=v.h;el.style.zIndex=10;}});}catch(e){}
+let z=20;
+secs.forEach(el=>{
+ const cab=el.querySelector('h2,h3'); if(!cab)return;
+ cab.style.cursor='move'; cab.title='Arraste para mover';
+ cab.addEventListener('pointerdown',e=>{
+  const r=el.getBoundingClientRect();
+  el.style.position='absolute';el.style.left=(r.left+scrollX)+'px';el.style.top=(r.top+scrollY)+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.zIndex=++z;
+  const dx=e.clientX-r.left,dy=e.clientY-r.top;
+  function mv(ev){el.style.left=(ev.clientX+scrollX-dx)+'px';el.style.top=(ev.clientY+scrollY-dy)+'px';}
+  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);salvar();}
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+ });
+ el.addEventListener('pointerup',salvar);
+});
+const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.textContent));
+if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-posicoes');location.reload();});
+})();
+</script>
+</body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
 const strip = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '')
