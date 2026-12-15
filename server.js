@@ -292,6 +292,15 @@ const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.tex
 if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-grade');location.reload();});
 })();
 </script>
+
+<style>
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section,.panel,.card,.tile{animation:entrar .45s ease both}
+.card,.tile{transition:background .4s ease,transform .2s ease}
+.card:hover,.tile:hover{transform:translateY(-2px)}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(53,208,90,.45)}100%{box-shadow:0 0 0 12px rgba(53,208,90,0)}}
+#mock-nq-var{animation:pulso 1.6s ease-out infinite;border-radius:6px;padding:2px 6px}
+</style>
 </body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
