@@ -254,7 +254,7 @@ aplica();
 
 
 <style>
-#grade-ch{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:stretch}
+#grade-ch{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:stretch;width:100%}main{max-width:none!important;width:100%}
 #grade-ch>section,#grade-ch>.panel{position:relative!important;left:auto!important;top:auto!important;width:auto!important;min-width:0}
 .arrastando{opacity:.45;outline:2px dashed #f5820b}
 </style>
@@ -264,7 +264,7 @@ localStorage.removeItem('panorama-posicoes');
 const secs=[...document.querySelectorAll('main section, main .panel')];
 if(!secs.length)return;
 const grade=document.createElement('div');grade.id='grade-ch';
-secs[0].parentNode.insertBefore(grade,secs[0]);
+document.querySelector('main').appendChild(grade);
 secs.forEach((el,i)=>{el.dataset.pos=el.id||('bloco'+i);grade.appendChild(el);});
 let estado={};
 try{estado=JSON.parse(localStorage.getItem('panorama-grade')||'{}');}catch(e){}
@@ -301,6 +301,18 @@ section,.panel,.card,.tile{animation:entrar .45s ease both}
 @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(53,208,90,.45)}100%{box-shadow:0 0 0 12px rgba(53,208,90,0)}}
 #mock-nq-var{animation:pulso 1.6s ease-out infinite;border-radius:6px;padding:2px 6px}
 </style>
+
+<script>
+(function(){
+const cont=document.getElementById('cotacoes');if(!cont)return;
+let arr=null;
+function liga(){[...cont.children].forEach(c=>{c.draggable=true;c.style.cursor='move';c.title='Arraste para trocar de lugar';
+c.ondragstart=()=>arr=c;
+c.ondragover=e=>{e.preventDefault();if(arr&&arr!==c)cont.insertBefore(arr,c);};
+c.ondragend=()=>{localStorage.setItem('panorama-cards',[...cont.children].map(x=>x.textContent.trim().split(/\s/)[0]).join('|'));};});}
+new MutationObserver(liga).observe(cont,{childList:true});liga();
+})();
+</script>
 </body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
