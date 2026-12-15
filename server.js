@@ -245,7 +245,12 @@ secs.forEach(el=>{
   const r=el.getBoundingClientRect();
   el.style.position='absolute';el.style.left=(r.left+scrollX)+'px';el.style.top=(r.top+scrollY)+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.zIndex=++z;
   const dx=e.clientX-r.left,dy=e.clientY-r.top;
-  function mv(ev){el.style.left=(ev.clientX+scrollX-dx)+'px';el.style.top=(ev.clientY+scrollY-dy)+'px';}
+  function mv(ev){let L=ev.clientX+scrollX-dx,T=ev.clientY+scrollY-dy;const W=el.offsetWidth,H=el.offsetHeight;
+secs.forEach(o=>{if(o===el)return;const r=o.getBoundingClientRect(),ol=r.left+scrollX,ot=r.top+scrollY;
+[ol,ol+r.width-W,ol+r.width+8,ol-W-8].forEach(x=>{if(Math.abs(L-x)<14)L=x;});
+[ot,ot+r.height-H,ot+r.height+8,ot-H-8].forEach(y=>{if(Math.abs(T-y)<14)T=y;});});
+L=Math.round(L/8)*8;T=Math.round(T/8)*8;
+el.style.left=L+'px';el.style.top=T+'px';}
   function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);salvar();}
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
  });
