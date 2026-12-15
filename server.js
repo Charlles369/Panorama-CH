@@ -231,35 +231,6 @@ carregar();setInterval(carregar,15*1000);
 setInterval(atualizarCotacoes,10*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
-<script>
-(function(){
-const secs=[...document.querySelectorAll('section,.panel')];
-secs.forEach((el,i)=>{el.dataset.pos=el.id||('bloco'+i);el.style.resize='both';el.style.overflow='auto';});
-function salvar(){const o={};secs.forEach(el=>{if(el.style.position==='absolute')o[el.dataset.pos]={l:el.style.left,t:el.style.top,w:el.style.width,h:el.style.height};});localStorage.setItem('panorama-posicoes',JSON.stringify(o));}
-try{const o=JSON.parse(localStorage.getItem('panorama-posicoes')||'{}');secs.forEach(el=>{const v=o[el.dataset.pos];if(v){el.style.position='absolute';el.style.left=v.l;el.style.top=v.t;el.style.width=v.w;el.style.height=v.h;el.style.zIndex=10;}});}catch(e){}
-let z=20;
-secs.forEach(el=>{
- const cab=el.querySelector('h2,h3'); if(!cab)return;
- cab.style.cursor='move'; cab.title='Arraste para mover';
- cab.addEventListener('pointerdown',e=>{
-  const r=el.getBoundingClientRect();
-  el.style.position='absolute';el.style.left=(r.left+scrollX)+'px';el.style.top=(r.top+scrollY)+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.zIndex=++z;
-  const dx=e.clientX-r.left,dy=e.clientY-r.top;
-  function mv(ev){let L=ev.clientX+scrollX-dx,T=ev.clientY+scrollY-dy;const W=el.offsetWidth,H=el.offsetHeight;
-secs.forEach(o=>{if(o===el)return;const r=o.getBoundingClientRect(),ol=r.left+scrollX,ot=r.top+scrollY;
-[ol,ol+r.width-W,ol+r.width+8,ol-W-8].forEach(x=>{if(Math.abs(L-x)<14)L=x;});
-[ot,ot+r.height-H,ot+r.height+8,ot-H-8].forEach(y=>{if(Math.abs(T-y)<14)T=y;});});
-L=Math.round(L/8)*8;T=Math.round(T/8)*8;
-el.style.left=L+'px';el.style.top=T+'px';}
-  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);salvar();}
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);
- });
- el.addEventListener('pointerup',salvar);
-});
-const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.textContent));
-if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-posicoes');location.reload();});
-})();
-</script>
 
 <style>
 section,.panel{overflow:hidden!important;resize:none!important}
@@ -281,23 +252,44 @@ aplica();
 })();
 </script>
 
+
+<style>
+#grade-ch{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:stretch}
+#grade-ch>section,#grade-ch>.panel{position:relative!important;left:auto!important;top:auto!important;width:auto!important;min-width:0}
+.arrastando{opacity:.45;outline:2px dashed #f5820b}
+</style>
 <script>
 (function(){
-document.querySelectorAll('section,.panel').forEach(el=>{
- el.style.position=el.style.position||'relative';
- const h=document.createElement('div');
- h.textContent='⤡';h.title='Arraste para aumentar ou diminuir esta caixa';
+localStorage.removeItem('panorama-posicoes');
+const secs=[...document.querySelectorAll('main section, main .panel')];
+if(!secs.length)return;
+const grade=document.createElement('div');grade.id='grade-ch';
+secs[0].parentNode.insertBefore(grade,secs[0]);
+secs.forEach((el,i)=>{el.dataset.pos=el.id||('bloco'+i);grade.appendChild(el);});
+let estado={};
+try{estado=JSON.parse(localStorage.getItem('panorama-grade')||'{}');}catch(e){}
+if(estado.ordem){estado.ordem.forEach(id=>{const el=secs.find(x=>x.dataset.pos===id);if(el)grade.appendChild(el);});}
+function span(el){const v=(estado.spans||{})[el.dataset.pos]||{};return{c:v.c||3,r:v.r||1};}
+function aplica(el){const v=span(el);el.style.gridColumn='span '+v.c;el.style.gridRow='span '+v.r;el.style.height=(v.r*230)+'px';}
+secs.forEach(aplica);
+function salvar(){estado.ordem=[...grade.children].map(x=>x.dataset.pos);estado.spans={};secs.forEach(el=>estado.spans[el.dataset.pos]=span(el));localStorage.setItem('panorama-grade',JSON.stringify(estado));}
+let arrastado=null;
+secs.forEach(el=>{
+ const cab=el.querySelector('h2,h3');if(cab){cab.style.cursor='move';cab.title='Arraste para trocar de lugar';}
+ el.draggable=true;
+ el.addEventListener('dragstart',e=>{if(cab&&!cab.contains(e.target)&&e.target!==cab){}arrastado=el;el.classList.add('arrastando');});
+ el.addEventListener('dragend',()=>{el.classList.remove('arrastando');salvar();});
+ el.addEventListener('dragover',e=>{e.preventDefault();if(!arrastado||arrastado===el)return;const r=el.getBoundingClientRect();const depois=(e.clientY-r.top)>r.height/2||(e.clientX-r.left)>r.width/2;grade.insertBefore(arrastado,depois?el.nextSibling:el);});
+ const h=document.createElement('div');h.textContent='⤡';h.title='Arraste para aumentar ou diminuir esta caixa';
  h.style.cssText='position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;color:#8fa3ba;font-size:16px;text-align:center;z-index:50;user-select:none';
  el.appendChild(h);
- h.addEventListener('pointerdown',e=>{
-  e.stopPropagation();e.preventDefault();
-  const r=el.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
-  el.style.position='absolute';el.style.left=(r.left+scrollX)+'px';el.style.top=(r.top+scrollY)+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.zIndex=30;
-  function mv(ev){el.style.width=Math.max(180,Math.round((r.width+ev.clientX-x0)/8)*8)+'px';el.style.height=Math.max(120,Math.round((r.height+ev.clientY-y0)/8)*8)+'px';}
-  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);el.dispatchEvent(new PointerEvent('pointerup'));}
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);
- });
+ h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();el.draggable=false;const x0=e.clientX,y0=e.clientY,v0=span(el);const cw=grade.clientWidth/12;
+  function mv(ev){const v=span(el);v.c=Math.max(2,Math.min(12,v0.c+Math.round((ev.clientX-x0)/cw)));v.r=Math.max(1,Math.min(3,v0.r+Math.round((ev.clientY-y0)/230)));estado.spans=estado.spans||{};estado.spans[el.dataset.pos]=v;aplica(el);}
+  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);el.draggable=true;salvar();}
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);});
 });
+const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.textContent));
+if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-grade');location.reload();});
 })();
 </script>
 </body></html>`;
