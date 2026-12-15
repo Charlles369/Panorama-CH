@@ -260,6 +260,26 @@ const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.tex
 if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-posicoes');location.reload();});
 })();
 </script>
+
+<style>
+section,.panel{overflow:hidden!important;resize:none!important}
+section button,.panel button{display:none!important}
+#manchetes{overflow-y:auto!important;scrollbar-width:thin}
+.tabela{width:100%;table-layout:fixed}
+</style>
+<script>
+(function(){
+let z=parseFloat(localStorage.getItem('panorama-zoom')||'1');
+function aplica(){document.body.style.zoom=z;localStorage.setItem('panorama-zoom',z);}
+const bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:12px;top:12px;z-index:9999;display:flex;gap:6px';
+bar.innerHTML='<button id="zoom-menos" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer">A-</button><button id="zoom-mais" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer">A+</button>';
+document.body.appendChild(bar);
+document.getElementById('zoom-mais').onclick=()=>{z=Math.min(1.6,+(z+0.1).toFixed(2));aplica();};
+document.getElementById('zoom-menos').onclick=()=>{z=Math.max(0.6,+(z-0.1).toFixed(2));aplica();};
+aplica();
+})();
+</script>
 </body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
