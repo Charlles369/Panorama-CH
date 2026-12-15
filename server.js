@@ -64,12 +64,6 @@ canvas.spark{width:100%;height:54px;display:block}
 <div><small>Nasdaq</small><div class="big" id="mock-nq" style="color:#e6edf3">—</div><span id="mock-nq-var"></span></div>
 <div><small>Máx / Mín do dia</small><div id="mock-maxmin" style="font-weight:700;margin-top:8px">—</div></div></div>
 <canvas id="grafico-nasdaq" class="graf" width="700" height="340"></canvas><iframe id="tv-fallback" title="Gráfico Nasdaq TradingView" style="display:none;width:100%;height:340px;border:0;border-radius:10px" src="https://www.tradingview.com/widgetembed/?symbol=FOREXCOM%3ANSXUSD&interval=5&theme=dark&style=1&locale=br&hide_side_toolbar=1&allow_symbol_change=0"></iframe><div id="grafico-info" style="color:#8fa3ba;font-size:12px;margin-top:6px"></div></div>
-<div class="panel ia"><h3><span style="color:#5aa2ff">IA</span> CRUZAMENTO</h3><div class="sub">Cruzando o que acontece no mundo para o seu scalping no MNQ</div>
-<div class="cruz"><div><b id="cruz-acoes-t">Ações do Nasdaq</b><p id="cruz-acoes">Carregando...</p></div><canvas id="spark-nq" class="spark" width="220" height="80"></canvas></div>
-<div class="cruz"><div><b>Juros e dólar</b><p id="cruz-juros">Carregando...</p></div><canvas id="spark-juros" class="spark" width="220" height="80"></canvas></div>
-<div class="cruz"><div><b>Manchete que importa</b><p id="cruz-manchete">Carregando...</p></div><canvas id="spark-dxy" class="spark" width="220" height="80"></canvas></div>
-<div id="leitura-ia">Aguardando leitura...</div><small id="ia-hora"></small>
-<button class="zoom" onclick="lerIA(true)">Atualizar leitura</button> <button class="zoom" onclick="ouvirIA()">Ouvir leitura</button> <button class="zoom" id="auto-voz" onclick="alternarVoz()">Leitura automática: desligada</button>
 <div style="margin-top:14px"><small style="color:#8fa3ba;letter-spacing:1px">TERMÔMETRO DO MUNDO</small><div class="term"><i id="term-marca" style="left:50%"></i></div>
 <div style="display:flex;justify-content:space-between;font-size:12px"><span class="neg">Pessimismo</span><b id="term-num">—</b><span class="pos">Otimismo</span></div></div></div>
 <div class="panel"><h3>PANORAMA</h3><div class="sub">Europa · dólar · juros · manchetes — ao vivo</div>
@@ -164,7 +158,7 @@ async function carregar(){try{
  document.getElementById('tab-america').innerHTML=tabela(d.america||[]);
  document.getElementById('tab-dxy').innerHTML=tabela(d.moedas||[]);
  document.getElementById('tab-titulos').innerHTML=tabela(d.titulos||[]);
- document.getElementById('tab-principais').innerHTML=tabela(d.principais||[]);
+ document.getElementById('tab-principais').innerHTML=tabela(d.acoes.slice(0,6).map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
  document.getElementById('tab-metais').innerHTML=tabela(d.metais||[]);
  document.getElementById('tab-cryptos').innerHTML=tabela(d.cryptos||[]);
  document.getElementById('tab-emergentes').innerHTML=tabela(d.emergentes||[]);
@@ -185,13 +179,6 @@ function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos
  [['L+',1,0],['L-',-1,0],['A+',0,80],['A-',0,-80]].forEach(([rot,dl,da])=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=rot;btn.title='Ajustar tamanho na grade';btn.onclick=()=>{const t=salvos[b.id]||{largura:b.id==='acoes-bloco'||b.id==='agenda-bloco'?2:1,altura:b.offsetHeight};t.largura=Math.min(5,Math.max(1,(t.largura||1)+dl));t.altura=Math.max(220,(t.altura||b.offsetHeight)+da);salvos[b.id]=t;localStorage.setItem('panorama-tamanhos',JSON.stringify(salvos));aplicar();};h.appendChild(btn);});aplicar();});}
 tamanhosBlocos();
 organizarBlocos();
-async function lerIA(forcar){try{const r=await (await fetch('/api/ia'+(forcar?'?forcar=1':''))).json();document.getElementById('leitura-ia').textContent=r.texto||'Sem leitura agora.';document.getElementById('ia-hora').textContent=r.hora?'Leitura das '+r.hora:'';if(typeof vozAuto!=='undefined'&&vozAuto&&r.texto&&r.texto!==ultimaLeituraFalada)ouvirIA();}catch(e){document.getElementById('leitura-ia').textContent='IA indisponível agora.';}}
-let vozAuto=localStorage.getItem('panorama-voz-auto')==='1';let ultimaLeituraFalada='';
-function atualizarBotaoVoz(){const b=document.getElementById('auto-voz');if(b)b.textContent='Leitura automática: '+(vozAuto?'ligada':'desligada');}
-function alternarVoz(){vozAuto=!vozAuto;localStorage.setItem('panorama-voz-auto',vozAuto?'1':'0');atualizarBotaoVoz();if(vozAuto)ouvirIA();else speechSynthesis.cancel();}
-function ouvirIA(){const t=document.getElementById('leitura-ia').textContent;if(!t||t.startsWith('Aguardando'))return;ultimaLeituraFalada=t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.98;u.pitch=1;const vozes=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));const boa=vozes.find(v=>/natural|neural|google|maria|francisca|antonio/i.test(v.name))||vozes[0];if(boa)u.voice=boa;speechSynthesis.speak(u);}
-atualizarBotaoVoz();
-lerIA();setInterval(lerIA,5*60*1000);
 relogio();setInterval(relogio,30000);let histNasdaq=[];
 
 function spark(id,serie){const c=document.getElementById(id);if(!c||!serie||serie.length<2)return;const x=c.getContext('2d');
