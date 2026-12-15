@@ -280,6 +280,26 @@ document.getElementById('zoom-menos').onclick=()=>{z=Math.max(0.6,+(z-0.1).toFix
 aplica();
 })();
 </script>
+
+<script>
+(function(){
+document.querySelectorAll('section,.panel').forEach(el=>{
+ el.style.position=el.style.position||'relative';
+ const h=document.createElement('div');
+ h.textContent='⤡';h.title='Arraste para aumentar ou diminuir esta caixa';
+ h.style.cssText='position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;color:#8fa3ba;font-size:16px;text-align:center;z-index:50;user-select:none';
+ el.appendChild(h);
+ h.addEventListener('pointerdown',e=>{
+  e.stopPropagation();e.preventDefault();
+  const r=el.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
+  el.style.position='absolute';el.style.left=(r.left+scrollX)+'px';el.style.top=(r.top+scrollY)+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.zIndex=30;
+  function mv(ev){el.style.width=Math.max(180,Math.round((r.width+ev.clientX-x0)/8)*8)+'px';el.style.height=Math.max(120,Math.round((r.height+ev.clientY-y0)/8)*8)+'px';}
+  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);el.dispatchEvent(new PointerEvent('pointerup'));}
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+ });
+});
+})();
+</script>
 </body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
