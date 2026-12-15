@@ -64,7 +64,7 @@ canvas.spark{width:100%;height:54px;display:block}
 <div><small>Nasdaq</small><div class="big" id="mock-nq" style="color:#e6edf3">—</div><span id="mock-nq-var"></span></div>
 <div><small>Máx / Mín do dia</small><div id="mock-maxmin" style="font-weight:700;margin-top:8px">—</div></div></div>
 <canvas id="grafico-nasdaq" class="graf" width="700" height="340"></canvas><iframe id="tv-fallback" title="Gráfico Nasdaq TradingView" style="display:none;width:100%;height:340px;border:0;border-radius:10px" src="https://www.tradingview.com/widgetembed/?symbol=FOREXCOM%3ANSXUSD&interval=5&theme=dark&style=1&locale=br&hide_side_toolbar=1&allow_symbol_change=0"></iframe><div id="grafico-info" style="color:#8fa3ba;font-size:12px;margin-top:6px"></div></div>
-<div style="margin-top:14px"><small style="color:#8fa3ba;letter-spacing:1px">TERMÔMETRO DO MUNDO</small><div class="term"><i id="term-marca" style="left:50%"></i></div>
+<div class="panel" id="termometro-bloco"><h3>TERMÔMETRO DO MUNDO</h3><div class="term"><i id="term-marca" style="left:50%"></i></div>
 <div style="display:flex;justify-content:space-between;font-size:12px"><span class="neg">Pessimismo</span><b id="term-num">—</b><span class="pos">Otimismo</span></div></div></div>
 <div class="panel"><h3>PANORAMA</h3><div class="sub">Europa · dólar · juros · manchetes — ao vivo</div>
 <div id="mock-europa"></div>
