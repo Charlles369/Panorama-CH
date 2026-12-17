@@ -61,40 +61,19 @@ canvas.spark{width:100%;height:54px;display:block}
 </style></head><body>
 <header><b style="background:#333;border-radius:20px;padding:8px 18px;color:#fff">PANORAMA CHARLLES</b><span style="background:#111;border:2px solid #d8e021;border-radius:12px;padding:6px 22px;color:#d8e021;font-weight:900;font-size:28px;letter-spacing:2px">&gt;&gt;CH&lt;&lt;</span><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
-<div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
-<div class="mock">
-<div class="panel"><h3>MATRIX CH <span style="color:#35d05a">× NASDAQ</span></h3><div class="sub">Gráfico do Nasdaq ao vivo · decisão/delta do Matrix entram quando o NinjaTrader conectar</div>
-<div class="dec"><div><small>Decisão</small><div class="big">AGUARDE</div><span style="color:#8fa3ba;font-size:12px">Matrix ainda não conectado ao site</span></div>
-<div><small>Nasdaq</small><div class="big" id="mock-nq" style="color:#e6edf3">—</div><span id="mock-nq-var"></span></div>
-<div><small>Máx / Mín do dia</small><div id="mock-maxmin" style="font-weight:700;margin-top:8px">—</div></div></div>
-<canvas id="grafico-nasdaq" class="graf" width="700" height="340"></canvas><iframe id="tv-fallback" title="Gráfico Nasdaq TradingView" style="display:none;width:100%;height:340px;border:0;border-radius:10px" src="https://www.tradingview.com/widgetembed/?symbol=FOREXCOM%3ANSXUSD&interval=5&theme=dark&style=1&locale=br&hide_side_toolbar=1&allow_symbol_change=0"></iframe><div id="grafico-info" style="color:#8fa3ba;font-size:12px;margin-top:6px"></div></div>
-<div class="panel" id="termometro-bloco"><h3>TERMÔMETRO DO MUNDO</h3><div class="term"><i id="term-marca" style="left:50%"></i></div>
-<div style="display:flex;justify-content:space-between;font-size:12px"><span class="neg">Pessimismo</span><b id="term-num">—</b><span class="pos">Otimismo</span></div></div></div>
-<div class="panel"><h3>PANORAMA</h3><div class="sub">Europa · dólar · juros · manchetes — ao vivo</div>
-<div id="mock-europa"></div>
-<div class="duo"><div><small style="color:#8fa3ba">DÓLAR · DXY</small><div class="v" id="mock-dxy">—</div><canvas id="spark-dxy2" class="spark" width="220" height="70"></canvas></div>
-<div><small style="color:#8fa3ba">JUROS · US 10Y</small><div class="v" id="mock-us10y">—</div><canvas id="spark-us10y" class="spark" width="220" height="70"></canvas></div></div>
-<b>Manchetes</b><div id="mock-manchetes"></div></div>
-</div>
 <div class="grid">
 <section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
 <section id="manchetes-bloco"><h2>Manchetes</h2>
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
-<section id="agenda-bloco"><h2>Agenda EUA — alto e médio impacto</h2>
-<ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="420" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
-<section id="nasdaq-bloco"><h2>NASDAQ — pré-mercado</h2><div id="tab-nasdaq"></div></section>
-<section id="america-bloco"><h2>América</h2><div id="tab-america"></div></section>
-<section id="dxy-bloco"><h2>DXY e moedas</h2><div id="tab-dxy"></div></section>
+<section id="america-bloco" style="order:7"><h2>América</h2><div id="tab-america"></div></section>
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
 <section id="futuros-bloco"><h2>Futuros e índices</h2><div id="tab-futuros"></div></section>
+<section id="agenda-bloco"><h2>Agenda EUA — alto e médio impacto</h2>
+<ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="420" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
 <section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
-<section id="principais-bloco"><h2>Principais</h2><div id="tab-principais"></div></section>
-<section id="metais-bloco"><h2>Metais</h2><div id="tab-metais"></div></section>
-<section id="cryptos-bloco"><h2>Cryptos</h2><div id="tab-cryptos"></div></section>
-<section id="emergentes-bloco"><h2>Emergentes</h2><div id="tab-emergentes"></div></section>
 <section id="juros-bloco" style="display:none"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
 <footer><small>Cotações do TradingView (símbolos gratuitos sem atraso), atualizando a cada 10 segundos; índices, ouro e petróleo via CFD/spot, nível um pouco diferente do futuro. Preço de operar é o do NinjaTrader. Clique numa cotação ou ação para abrir o gráfico no TradingView.</small>
