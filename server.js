@@ -54,7 +54,7 @@ canvas.spark{width:100%;height:54px;display:block}
 .term i{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border-radius:2px}
 #leitura-ia{font-size:15px;line-height:1.5;background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:12px;margin:10px 0}
 </style></head><body>
-<header><b>PANORAMA CH</b><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
+<header><b style="background:#333;border-radius:20px;padding:8px 18px;color:#fff">PANORAMA CHARLLES</b><span style="background:#111;border:2px solid #d8e021;border-radius:12px;padding:6px 22px;color:#d8e021;font-weight:900;font-size:28px;letter-spacing:2px">&gt;&gt;CH&lt;&lt;</span><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div id="essencial"><small>O ESSENCIAL</small><div id="essencial-texto">Carregando...</div></div>
 <div class="cot" id="cotacoes"></div>
