@@ -91,6 +91,14 @@ section[data-extra]{display:flex!important;flex-direction:column}
 section[data-extra] textarea{flex:1;width:100%;background:#0d1117;color:#e6edf3;border:1px solid #3a4a5c;border-radius:8px;padding:8px;resize:none;font:14px Arial}
 #menu-caixa{position:fixed;right:12px;top:58px;z-index:9999;display:none;flex-direction:column;gap:6px;background:#1c1c1e;border:1px solid #444;border-radius:10px;padding:8px}
 #menu-caixa button,.barra-btn{background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;text-align:left}
+.tabela{font-size:15px!important}.tabela td,.tabela th{padding:6px 8px!important}
+section h2{font-size:19px!important}
+.favs .card{padding:10px 8px!important}
+.card.fav small{font-size:16px}.card.fav b{font-size:28px}.card.fav span{font-size:26px}.card.fav em{font-size:14px}
+.card.rel b{font-size:30px}.card.rel small{font-size:15px}
+#manchetes li{font-size:16px!important;line-height:1.35}#manchetes li small{font-size:13px}
+.fl{width:20px;height:15px}
+#menu-caixa{max-height:80vh;overflow-y:auto}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
@@ -257,7 +265,7 @@ const bar=document.createElement('div');
 bar.style.cssText='position:fixed;right:12px;top:12px;z-index:9999;display:flex;gap:6px';
 bar.innerHTML='<button id="zoom-menos" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer">A-</button><button id="zoom-mais" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer">A+</button>';
 document.body.appendChild(bar);
-document.getElementById('zoom-mais').onclick=()=>{z=Math.min(1.6,+(z+0.1).toFixed(2));aplica();};
+document.getElementById('zoom-mais').onclick=()=>{z=Math.min(2.4,+(z+0.1).toFixed(2));aplica();};
 document.getElementById('zoom-menos').onclick=()=>{z=Math.max(0.6,+(z-0.1).toFixed(2));aplica();};
 aplica();
 })();
@@ -298,23 +306,46 @@ const zoom=()=>parseFloat(document.body.style.zoom)||1;
 let extra=J(KE,[]),box=J(K,{}),livre=J(KM,false);
 const TV='https://s3.tradingview.com/external-embedding/embed-widget-';
 const TIPOS={
- grafico:{t:'Gráfico',js:'advanced-chart',cfg:e=>({autosize:true,symbol:e.s,interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true})},
- tecnica:{t:'Análise técnica',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
+ grafico:{t:'Gráfico',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'advanced-chart',cfg:e=>({autosize:true,symbol:e.s,interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true})},
+ tecnica:{t:'Análise técnica',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
  cripto:{t:'Mapa cripto',js:'crypto-coins-heatmap',cfg:e=>({dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'})},
  forex:{t:'Mapa forex',js:'forex-heat-map',cfg:e=>({width:'100%',height:'100%',currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD','CNY'],isTransparent:true,colorTheme:'dark',locale:'br'})},
  noticias:{t:'Notícias TradingView',js:'timeline',cfg:e=>({feedMode:'market',market:'stock',isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'br'})},
- notas:{t:'Notas'}
+ notas:{t:'Notas',esp:(e,b)=>{const t=document.createElement('textarea');t.placeholder='Escreva suas notas aqui...';t.value=localStorage.getItem('panorama-nota-'+e.id)||'';t.oninput=()=>{try{localStorage.setItem('panorama-nota-'+e.id,t.value);}catch(er){}};b.appendChild(t);}},
+ youtube:{t:'YouTube',ask:'Cole o link do YouTube (vídeo, ao vivo, playlist ou canal no formato /channel/UC...)',suf:0,esp:(e,b)=>{
+  const u=e.s;let m=u.match(/[?&]list=([A-Za-z0-9_-]+)/),src='';
+  if(m)src='https://www.youtube.com/embed/videoseries?list='+m[1];
+  else if((m=u.match(/channel[/](UC[A-Za-z0-9_-]+)/)))src='https://www.youtube.com/embed/live_stream?channel='+m[1];
+  else if((m=u.match(/(?:v=|youtu[.]be[/]|live[/]|embed[/]|shorts[/])([A-Za-z0-9_-]{11})/)))src='https://www.youtube.com/embed/'+m[1];
+  if(!src){const p=document.createElement('p');p.style.padding='10px';p.textContent='Link não reconhecido. Use link de vídeo, live, playlist ou de canal com /channel/UC...';b.appendChild(p);return;}
+  const f=document.createElement('iframe');f.src=src;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;border-radius:8px';b.appendChild(f);}},
+ pagina:{t:'Página da web',ask:'Endereço do site (começando com https://). Alguns sites bloqueiam esse formato.',suf:0,esp:(e,b)=>{
+  const f=document.createElement('iframe');if(/^https?:[/][/]/i.test(e.s))f.src=e.s;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;background:#fff;border-radius:8px';b.appendChild(f);}},
+ lista:{t:'Minha lista de cotações',js:'market-quotes',ask:'Símbolos do TradingView separados por vírgula',def:'FOREXCOM:NSXUSD,FOREXCOM:SPXUSD,TVC:DXY,TVC:US10Y,OANDA:XAUUSD,BITSTAMP:BTCUSD',suf:0,cfg:e=>({width:'100%',height:'100%',symbolsGroups:[{name:'Minha lista',symbols:e.s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>({name:x}))}],showSymbolLogo:true,colorTheme:'dark',isTransparent:true,locale:'br'})},
+ altas:{t:'Maiores altas e baixas',js:'hotlists',cfg:e=>({colorTheme:'dark',dateRange:'1D',exchange:'US',showChart:true,locale:'br',isTransparent:true,showSymbolLogo:true,showFloatingTooltip:false,width:'100%',height:'100%'})},
+ agendatv:{t:'Calendário econômico (TradingView)',js:'events',cfg:e=>({colorTheme:'dark',isTransparent:true,locale:'br',countryFilter:'us,eu,br,gb,jp,cn',importanceFilter:'-1,0,1',width:'100%',height:'100%'})},
+ screener:{t:'Screener de ações',js:'screener',cfg:e=>({width:'100%',height:'100%',defaultColumn:'overview',defaultScreen:'most_capitalized',market:'america',showToolbar:true,colorTheme:'dark',locale:'br',isTransparent:true})},
+ relogios:{t:'Relógios do mercado',esp:(e,b)=>{const d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;flex:1;align-content:center;text-align:center';
+  const Z=[['Brasília','America/Sao_Paulo'],['Nova York','America/New_York'],['Londres','Europe/London'],['Tóquio','Asia/Tokyo']];
+  const up=()=>{if(d.__t&&!d.isConnected){clearInterval(d.__t);return;}d.innerHTML=Z.map(([n,z])=>'<div><small>'+n+'</small><br><b style="font-size:28px">'+new Date().toLocaleTimeString('pt-BR',{timeZone:z,hour12:false})+'</b></div>').join('');};
+  up();d.__t=setInterval(up,1000);b.appendChild(d);}},
+ calc:{t:'Calculadora de risco',esp:(e,b)=>{const d=document.createElement('div');d.style.cssText='padding:10px;flex:1;overflow:auto;font-size:16px';
+  const C=[['Valor do ponto ($): MNQ 2 / NQ 20',2],['Contratos',1],['Stop (pontos)',20],['Alvo (pontos)',40]];
+  d.innerHTML=C.map(c=>'<label style="display:block;margin-bottom:6px"><small>'+c[0]+'</small><br><input type="number" step="any" value="'+c[1]+'" style="width:100%;background:#0d1117;color:#e6edf3;border:1px solid #3a4a5c;border-radius:6px;padding:6px;font-size:16px"></label>').join('')+'<div class="res" style="margin-top:8px;font-size:18px;line-height:1.6"></div>';
+  const ins=[...d.querySelectorAll('input')],res=d.querySelector('.res');
+  const calc=()=>{const [p,c,st,al]=ins.map(i=>parseFloat(i.value)||0);res.innerHTML='Risco: <b class="neg">$'+(p*c*st).toFixed(2)+'</b><br>Alvo: <b class="pos">$'+(p*c*al).toFixed(2)+'</b><br>Relação: <b>'+(st?(al/st).toFixed(2):'-')+' : 1</b>';};
+  ins.forEach(i=>{i.oninput=calc;});calc();b.appendChild(d);}}
 };
 const salva=()=>{const o={};sec().forEach(b=>{if(b.style.width||b.style.height||b.style.left)o[b.id]={w:b.style.width,h:b.style.height,l:b.style.left?parseFloat(b.style.left):undefined,t:b.style.top?parseFloat(b.style.top):undefined};});box=o;S(K,o);};
 const altura=()=>{if(g.classList.contains('livre'))g.style.height=(Math.max(300,...sec().map(b=>b.offsetTop+b.offsetHeight))+40)+'px';};
 function criar(e,novo){
  const T=TIPOS[e.k];if(!T)return;
  const b=document.createElement('section');b.id=e.id;b.dataset.extra='1';b.style.height='320px';
- const h=document.createElement('h2');h.textContent=T.t+(e.s?' · '+e.s:'');
+ const h=document.createElement('h2');h.textContent=T.t+(e.s&&T.suf!==0?' · '+e.s:'');
  const x=document.createElement('span');x.className='xbtn';x.textContent='×';x.title='Remover caixa';
  x.onclick=()=>{extra=extra.filter(y=>y.id!==e.id);S(KE,extra);b.remove();localStorage.removeItem('panorama-nota-'+e.id);salva();altura();};
  h.appendChild(x);b.appendChild(h);
- if(e.k==='notas'){const t=document.createElement('textarea');t.placeholder='Escreva suas notas aqui...';t.value=localStorage.getItem('panorama-nota-'+e.id)||'';t.oninput=()=>{try{localStorage.setItem('panorama-nota-'+e.id,t.value);}catch(er){}};b.appendChild(t);}
+ if(T.esp){T.esp(e,b);}
  else{const c=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='flex:1;min-height:200px';
   const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.appendChild(w);
   const sc=document.createElement('script');sc.src=TV+T.js+'.js';sc.async=true;sc.text=JSON.stringify(T.cfg(e));c.appendChild(sc);b.appendChild(c);}
@@ -344,7 +375,7 @@ if(bar){
   S(KM,livre);bl.textContent=livre?'Layout em grade':'Layout livre';});
  const menu=document.createElement('div');menu.id='menu-caixa';
  Object.keys(TIPOS).forEach(k=>{const r=document.createElement('button');r.textContent=TIPOS[k].t;r.onclick=()=>{menu.style.display='none';let s='';
-  if(k==='grafico'||k==='tecnica'){s=(prompt('Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)','FOREXCOM:NSXUSD')||'').trim();if(!s)return;}
+  const T=TIPOS[k];if(T.ask){s=(prompt(T.ask,T.def||'')||'').trim();if(!s)return;}
   const e={id:'x'+Date.now(),k,s};extra.push(e);S(KE,extra);criar(e,true);};menu.appendChild(r);});
  document.body.appendChild(menu);
  btn('+ Caixa',()=>{menu.style.display=menu.style.display==='flex'?'none':'flex';});
