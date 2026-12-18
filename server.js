@@ -82,6 +82,15 @@ section h2{text-align:center!important;font-size:15px!important}
 #agenda-bloco{display:flex!important;flex-direction:column;height:auto;align-self:stretch}
 #agenda-bloco iframe{flex:1;height:auto!important;min-height:300px;background:#fff}
 .grid>section{resize:both!important;min-width:150px;min-height:120px}
+.grid{position:relative}
+.grid.livre{display:block!important}
+.grid.livre>section{position:absolute!important;margin:0!important}
+.grid.livre>section>h2{cursor:move;touch-action:none;user-select:none}
+.xbtn{float:right;cursor:pointer;color:#ff6b6b;font-size:20px;line-height:14px;padding:0 4px}
+section[data-extra]{display:flex!important;flex-direction:column}
+section[data-extra] textarea{flex:1;width:100%;background:#0d1117;color:#e6edf3;border:1px solid #3a4a5c;border-radius:8px;padding:8px;resize:none;font:14px Arial}
+#menu-caixa{position:fixed;right:12px;top:58px;z-index:9999;display:none;flex-direction:column;gap:6px;background:#1c1c1e;border:1px solid #444;border-radius:10px;padding:8px}
+#menu-caixa button,.barra-btn{background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;text-align:left}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
@@ -280,13 +289,67 @@ new MutationObserver(liga).observe(cont,{childList:true});liga();
 <script>(function(){function t(){const d=new Date(),o={timeZone:'America/Sao_Paulo'},q=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v;};
 q('rel-dia',d.toLocaleDateString('pt-BR',{...o,weekday:'long'}).replace(/^./,c=>c.toUpperCase()));q('rel-hora',d.toLocaleTimeString('pt-BR',{...o,hour12:false}));q('rel-data',d.toLocaleDateString('pt-BR',o));}
 t();setInterval(t,1000);})();</script>
-<script>(function(){const K='panorama-box',g=document.querySelector('.grid');if(!g)return;
-let sv={};try{sv=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+<script>(function(){
+const K='panorama-box',KE='panorama-extra',KM='panorama-livre',g=document.querySelector('.grid');if(!g)return;
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const sec=()=>[...g.children].filter(x=>x.tagName==='SECTION');
-sec().forEach(b=>{const t=sv[b.id];if(t){if(t.w)b.style.width=t.w;if(t.h)b.style.height=t.h;}});
-document.addEventListener('mouseup',()=>{const o={};sec().forEach(b=>{if(b.style.width||b.style.height)o[b.id]={w:b.style.width,h:b.style.height};});try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}});
+const zoom=()=>parseFloat(document.body.style.zoom)||1;
+let extra=J(KE,[]),box=J(K,{}),livre=J(KM,false);
+const TV='https://s3.tradingview.com/external-embedding/embed-widget-';
+const TIPOS={
+ grafico:{t:'Gráfico',js:'advanced-chart',cfg:e=>({autosize:true,symbol:e.s,interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true})},
+ tecnica:{t:'Análise técnica',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
+ cripto:{t:'Mapa cripto',js:'crypto-coins-heatmap',cfg:e=>({dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'})},
+ forex:{t:'Mapa forex',js:'forex-heat-map',cfg:e=>({width:'100%',height:'100%',currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD','CNY'],isTransparent:true,colorTheme:'dark',locale:'br'})},
+ noticias:{t:'Notícias TradingView',js:'timeline',cfg:e=>({feedMode:'market',market:'stock',isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'br'})},
+ notas:{t:'Notas'}
+};
+const salva=()=>{const o={};sec().forEach(b=>{if(b.style.width||b.style.height||b.style.left)o[b.id]={w:b.style.width,h:b.style.height,l:b.style.left?parseFloat(b.style.left):undefined,t:b.style.top?parseFloat(b.style.top):undefined};});box=o;S(K,o);};
+const altura=()=>{if(g.classList.contains('livre'))g.style.height=(Math.max(300,...sec().map(b=>b.offsetTop+b.offsetHeight))+40)+'px';};
+function criar(e,novo){
+ const T=TIPOS[e.k];if(!T)return;
+ const b=document.createElement('section');b.id=e.id;b.dataset.extra='1';b.style.height='320px';
+ const h=document.createElement('h2');h.textContent=T.t+(e.s?' · '+e.s:'');
+ const x=document.createElement('span');x.className='xbtn';x.textContent='×';x.title='Remover caixa';
+ x.onclick=()=>{extra=extra.filter(y=>y.id!==e.id);S(KE,extra);b.remove();localStorage.removeItem('panorama-nota-'+e.id);salva();altura();};
+ h.appendChild(x);b.appendChild(h);
+ if(e.k==='notas'){const t=document.createElement('textarea');t.placeholder='Escreva suas notas aqui...';t.value=localStorage.getItem('panorama-nota-'+e.id)||'';t.oninput=()=>{try{localStorage.setItem('panorama-nota-'+e.id,t.value);}catch(er){}};b.appendChild(t);}
+ else{const c=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='flex:1;min-height:200px';
+  const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.appendChild(w);
+  const sc=document.createElement('script');sc.src=TV+T.js+'.js';sc.async=true;sc.text=JSON.stringify(T.cfg(e));c.appendChild(sc);b.appendChild(c);}
+ if(novo&&g.classList.contains('livre')){b.style.left='20px';b.style.top=(Math.max(0,...sec().map(y=>y.offsetTop+y.offsetHeight))+16)+'px';b.style.width='460px';}
+ g.appendChild(b);if(novo){salva();altura();b.scrollIntoView({block:'center'});}
+}
+function ligaLivre(){
+ if(!g.classList.contains('livre')){const pos=sec().map(b=>[b,b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]);g.classList.add('livre');
+  pos.forEach(([b,l,t,w,h])=>{const q=box[b.id]||{};b.style.left=(q.l!=null?q.l:l)+'px';b.style.top=(q.t!=null?q.t:t)+'px';b.style.width=q.w||(w+'px');b.style.height=q.h||(h+'px');});}
+ altura();salva();
+}
+extra.forEach(e=>criar(e,false));
+sec().forEach(b=>{const q=box[b.id];if(q){if(q.w)b.style.width=q.w;if(q.h)b.style.height=q.h;}});
+if(livre)ligaLivre();
+let dr=null;
+g.addEventListener('pointerdown',ev=>{const h=ev.target.closest('h2');if(!h||!g.classList.contains('livre')||ev.target.classList.contains('xbtn'))return;const b=h.parentNode;if(b.parentNode!==g)return;
+ dr={b,x:ev.clientX,y:ev.clientY,l:b.offsetLeft,t:b.offsetTop};h.setPointerCapture(ev.pointerId);b.style.zIndex=50;ev.preventDefault();});
+g.addEventListener('pointermove',ev=>{if(!dr)return;const z=zoom();dr.b.style.left=Math.max(0,dr.l+(ev.clientX-dr.x)/z)+'px';dr.b.style.top=Math.max(0,dr.t+(ev.clientY-dr.y)/z)+'px';});
+const fim=()=>{if(!dr)return;dr.b.style.zIndex='';dr=null;salva();altura();};
+g.addEventListener('pointerup',fim);g.addEventListener('pointercancel',fim);
+document.addEventListener('mouseup',()=>{if(!dr){salva();altura();}});
 const z=document.getElementById('zoom-mais'),bar=z&&z.parentNode;
-if(bar){const r=document.createElement('button');r.textContent='Restaurar';r.title='Voltar os quadrados ao tamanho original';r.style.cssText='background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer';r.onclick=()=>{sec().forEach(b=>{b.style.width='';b.style.height='';});try{localStorage.removeItem(K);}catch(e){}};bar.appendChild(r);}
+if(bar){
+ const btn=(txt,fn)=>{const r=document.createElement('button');r.className='barra-btn';r.textContent=txt;r.onclick=fn;bar.appendChild(r);return r;};
+ const bl=btn(livre?'Layout em grade':'Layout livre',()=>{livre=!g.classList.contains('livre');
+  if(livre){ligaLivre();}else{g.classList.remove('livre');g.style.height='';sec().forEach(b=>{b.style.left='';b.style.top='';b.style.width='';b.style.height=b.dataset.extra?'320px':'';});salva();}
+  S(KM,livre);bl.textContent=livre?'Layout em grade':'Layout livre';});
+ const menu=document.createElement('div');menu.id='menu-caixa';
+ Object.keys(TIPOS).forEach(k=>{const r=document.createElement('button');r.textContent=TIPOS[k].t;r.onclick=()=>{menu.style.display='none';let s='';
+  if(k==='grafico'||k==='tecnica'){s=(prompt('Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)','FOREXCOM:NSXUSD')||'').trim();if(!s)return;}
+  const e={id:'x'+Date.now(),k,s};extra.push(e);S(KE,extra);criar(e,true);};menu.appendChild(r);});
+ document.body.appendChild(menu);
+ btn('+ Caixa',()=>{menu.style.display=menu.style.display==='flex'?'none':'flex';});
+ btn('Restaurar',()=>{g.classList.remove('livre');g.style.height='';sec().forEach(b=>{b.style.left='';b.style.top='';b.style.width='';b.style.height=b.dataset.extra?'320px':'';});livre=false;S(KM,false);bl.textContent='Layout livre';salva();});
+}
 })();</script>
 </body></html>`;
 
