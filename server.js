@@ -55,10 +55,10 @@ canvas.spark{width:100%;height:54px;display:block}
 #leitura-ia{font-size:15px;line-height:1.5;background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:12px;margin:10px 0}
 /*EXEMPLO ORDEM*/.mock{display:none!important}#essencial{display:none!important}
 .grid{grid-template-columns:1fr 1fr!important}
-.grid{grid-template-columns:1fr 1fr 1.25fr!important;grid-template-areas:"acoes acoes manchetes" "futuros europa agenda" "titulos america agenda"}
+.grid{grid-template-columns:1fr 1fr 1.25fr!important;grid-template-areas:"acoes acoes manchetes" "futuros europa manchetes" "titulos america manchetes"}
 #acoes-bloco{grid-area:acoes}#manchetes-bloco{grid-area:manchetes}#futuros-bloco{grid-area:futuros}#europa-bloco{grid-area:europa}#agenda-bloco{grid-area:agenda}#titulos-bloco{grid-area:titulos}#america-bloco{grid-area:america}
 #juros-bloco{display:none!important}
-@media(max-width:900px){.grid{grid-template-columns:1fr!important;grid-template-areas:"acoes" "manchetes" "futuros" "europa" "agenda" "titulos" "america"}}
+@media(max-width:900px){.grid{grid-template-columns:1fr!important;grid-template-areas:"acoes" "manchetes" "futuros" "europa" "titulos" "america"}}
 
 body{background:#1b1b1d!important}
 header.topo{border:0!important;justify-content:center!important;padding:26px 12px 12px}
@@ -99,19 +99,21 @@ section h2{font-size:19px!important}
 #manchetes li{font-size:16px!important;line-height:1.35}#manchetes li small{font-size:13px}
 .fl{width:20px;height:15px}
 #menu-caixa{max-height:80vh;overflow-y:auto}
+#manchetes-bloco{display:flex!important;flex-direction:column;height:auto;align-self:stretch}
+#manchetes-bloco #manchetes{flex:1;max-height:none;min-height:0}
+.card.fav{position:relative}.card.fav .xbtn{position:absolute;top:0;right:6px;float:none;font-size:20px;line-height:20px;font-weight:400}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <section id="fav-bloco"><h2>Favoritos</h2><div class="favs"><div class="card rel"><small id="rel-dia"></small><b id="rel-hora"></b><small id="rel-data"></small></div><div class="cot" id="cotacoes"></div></div></section>
 <div class="grid">
 <section id="acoes-bloco"><h2>Mapa S&amp;P500</h2><div style="display:none"><p id="premercado"></p><div class="mapa" id="mapa"></div><p id="altas"></p><p id="baixas"></p></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>{"exchanges":[],"dataSource":"SPX500","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"br","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"isMonoSize":false,"width":"100%","height":"100%"}</script></div></section>
-<section id="manchetes-bloco"><h2>Laatus News</h2>
+<section id="manchetes-bloco"><h2>News</h2>
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
 <section id="america-bloco"><h2>América</h2><div id="tab-america"></div></section>
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
 <section id="futuros-bloco"><h2>Futuros (CFDs)</h2><div id="tab-futuros"></div></section>
-<section id="agenda-bloco"><h2>Calendário</h2>
-<ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=25,32,6,37,72,22,17,39,14,10,35,43,56,36,110,11,26,12,4,5&calType=day&timeZone=12&lang=12" width="100%" height="300" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
+<ul id="agenda" style="display:none"></ul>
 <section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
 <section id="juros-bloco" style="display:none"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
@@ -298,12 +300,14 @@ new MutationObserver(liga).observe(cont,{childList:true});liga();
 q('rel-dia',d.toLocaleDateString('pt-BR',{...o,weekday:'long'}).replace(/^./,c=>c.toUpperCase()));q('rel-hora',d.toLocaleTimeString('pt-BR',{...o,hour12:false}));q('rel-data',d.toLocaleDateString('pt-BR',o));}
 t();setInterval(t,1000);})();</script>
 <script>(function(){
-const K='panorama-box',KE='panorama-extra',KM='panorama-livre',g=document.querySelector('.grid');if(!g)return;
-const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
-const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const KS='panorama-v2',FIXO=null,g=document.querySelector('.grid');if(!g)return;
+let st=null;try{st=JSON.parse(localStorage.getItem(KS));}catch(e){}
+const novoSt=!st;if(!st)st=FIXO||{};
+st.livre=!!st.livre;st.extra=st.extra||[];st.lv=st.lv||{};st.gr=st.gr||{};st.fav=st.fav||[];
+if(novoSt&&!FIXO){try{const ex=JSON.parse(localStorage.getItem('panorama-extra')||'[]'),bx=JSON.parse(localStorage.getItem('panorama-box')||'{}');st.extra=ex;st.livre=localStorage.getItem('panorama-livre')==='true';if(st.livre)st.lv=bx;else st.gr=bx;}catch(e){}}
+const grava=()=>{try{localStorage.setItem(KS,JSON.stringify(st));}catch(e){}};
 const sec=()=>[...g.children].filter(x=>x.tagName==='SECTION');
 const zoom=()=>parseFloat(document.body.style.zoom)||1;
-let extra=J(KE,[]),box=J(K,{}),livre=J(KM,false);
 const TV='https://s3.tradingview.com/external-embedding/embed-widget-';
 const TIPOS={
  grafico:{t:'Gráfico',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'advanced-chart',cfg:e=>({autosize:true,symbol:e.s,interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true})},
@@ -336,14 +340,14 @@ const TIPOS={
   const calc=()=>{const [p,c,st,al]=ins.map(i=>parseFloat(i.value)||0);res.innerHTML='Risco: <b class="neg">$'+(p*c*st).toFixed(2)+'</b><br>Alvo: <b class="pos">$'+(p*c*al).toFixed(2)+'</b><br>Relação: <b>'+(st?(al/st).toFixed(2):'-')+' : 1</b>';};
   ins.forEach(i=>{i.oninput=calc;});calc();b.appendChild(d);}}
 };
-const salva=()=>{const o={};sec().forEach(b=>{if(b.style.width||b.style.height||b.style.left)o[b.id]={w:b.style.width,h:b.style.height,l:b.style.left?parseFloat(b.style.left):undefined,t:b.style.top?parseFloat(b.style.top):undefined};});box=o;S(K,o);};
+const salva=()=>{const livre=g.classList.contains('livre'),o={};sec().forEach(b=>{if(b.style.width||b.style.height||b.style.left){const q={w:b.style.width,h:b.style.height};if(livre){q.l=b.style.left?parseFloat(b.style.left):undefined;q.t=b.style.top?parseFloat(b.style.top):undefined;}o[b.id]=q;}});if(livre)st.lv=o;else st.gr=o;grava();};
 const altura=()=>{if(g.classList.contains('livre'))g.style.height=(Math.max(300,...sec().map(b=>b.offsetTop+b.offsetHeight))+40)+'px';};
 function criar(e,novo){
  const T=TIPOS[e.k];if(!T)return;
  const b=document.createElement('section');b.id=e.id;b.dataset.extra='1';b.style.height='320px';
  const h=document.createElement('h2');h.textContent=T.t+(e.s&&T.suf!==0?' · '+e.s:'');
  const x=document.createElement('span');x.className='xbtn';x.textContent='×';x.title='Remover caixa';
- x.onclick=()=>{extra=extra.filter(y=>y.id!==e.id);S(KE,extra);b.remove();localStorage.removeItem('panorama-nota-'+e.id);salva();altura();};
+ x.onclick=()=>{st.extra=st.extra.filter(y=>y.id!==e.id);delete st.lv[e.id];delete st.gr[e.id];grava();b.remove();localStorage.removeItem('panorama-nota-'+e.id);altura();};
  h.appendChild(x);b.appendChild(h);
  if(T.esp){T.esp(e,b);}
  else{const c=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='flex:1;min-height:200px';
@@ -354,12 +358,12 @@ function criar(e,novo){
 }
 function ligaLivre(){
  if(!g.classList.contains('livre')){const pos=sec().map(b=>[b,b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]);g.classList.add('livre');
-  pos.forEach(([b,l,t,w,h])=>{const q=box[b.id]||{};b.style.left=(q.l!=null?q.l:l)+'px';b.style.top=(q.t!=null?q.t:t)+'px';b.style.width=q.w||(w+'px');b.style.height=q.h||(h+'px');});}
+  pos.forEach(([b,l,t,w,h])=>{const q=st.lv[b.id]||{};b.style.left=(q.l!=null?q.l:l)+'px';b.style.top=(q.t!=null?q.t:t)+'px';b.style.width=q.w||(w+'px');b.style.height=q.h||(h+'px');});}
  altura();salva();
 }
-extra.forEach(e=>criar(e,false));
-sec().forEach(b=>{const q=box[b.id];if(q){if(q.w)b.style.width=q.w;if(q.h)b.style.height=q.h;}});
-if(livre)ligaLivre();
+function grade(){g.classList.remove('livre');g.style.height='';sec().forEach(b=>{b.style.left='';b.style.top='';const q=st.gr[b.id]||{};b.style.width=q.w||'';b.style.height=q.h||(b.dataset.extra?'320px':'');});}
+st.extra.forEach(e=>criar(e,false));
+if(st.livre)ligaLivre();else sec().forEach(b=>{const q=st.gr[b.id];if(q){if(q.w)b.style.width=q.w;if(q.h)b.style.height=q.h;}});
 let dr=null;
 g.addEventListener('pointerdown',ev=>{const h=ev.target.closest('h2');if(!h||!g.classList.contains('livre')||ev.target.classList.contains('xbtn'))return;const b=h.parentNode;if(b.parentNode!==g)return;
  dr={b,x:ev.clientX,y:ev.clientY,l:b.offsetLeft,t:b.offsetTop};h.setPointerCapture(ev.pointerId);b.style.zIndex=50;ev.preventDefault();});
@@ -370,17 +374,27 @@ document.addEventListener('mouseup',()=>{if(!dr){salva();altura();}});
 const z=document.getElementById('zoom-mais'),bar=z&&z.parentNode;
 if(bar){
  const btn=(txt,fn)=>{const r=document.createElement('button');r.className='barra-btn';r.textContent=txt;r.onclick=fn;bar.appendChild(r);return r;};
- const bl=btn(livre?'Layout em grade':'Layout livre',()=>{livre=!g.classList.contains('livre');
-  if(livre){ligaLivre();}else{g.classList.remove('livre');g.style.height='';sec().forEach(b=>{b.style.left='';b.style.top='';b.style.width='';b.style.height=b.dataset.extra?'320px':'';});salva();}
-  S(KM,livre);bl.textContent=livre?'Layout em grade':'Layout livre';});
+ const bl=btn(st.livre?'Layout em grade':'Layout livre',()=>{salva();if(g.classList.contains('livre')){grade();st.livre=false;}else{ligaLivre();st.livre=true;}grava();bl.textContent=st.livre?'Layout em grade':'Layout livre';});
  const menu=document.createElement('div');menu.id='menu-caixa';
  Object.keys(TIPOS).forEach(k=>{const r=document.createElement('button');r.textContent=TIPOS[k].t;r.onclick=()=>{menu.style.display='none';let s='';
   const T=TIPOS[k];if(T.ask){s=(prompt(T.ask,T.def||'')||'').trim();if(!s)return;}
-  const e={id:'x'+Date.now(),k,s};extra.push(e);S(KE,extra);criar(e,true);};menu.appendChild(r);});
+  const e={id:'x'+Date.now(),k,s};st.extra.push(e);grava();criar(e,true);};menu.appendChild(r);});
  document.body.appendChild(menu);
  btn('+ Caixa',()=>{menu.style.display=menu.style.display==='flex'?'none':'flex';});
- btn('Restaurar',()=>{g.classList.remove('livre');g.style.height='';sec().forEach(b=>{b.style.left='';b.style.top='';b.style.width='';b.style.height=b.dataset.extra?'320px':'';});livre=false;S(KM,false);bl.textContent='Layout livre';salva();});
+ btn('Copiar layout',()=>{salva();const t=JSON.stringify(st);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('Layout copiado.'),()=>prompt('Copie o layout:',t));}else{prompt('Copie o layout:',t);}});
+ btn('Restaurar',()=>{if(!confirm('Voltar tudo ao padrão? Isso apaga as posições e tamanhos salvos (as caixas adicionadas continuam).'))return;st.lv={};st.gr={};st.livre=false;grade();grava();bl.textContent='Layout livre';});
 }
+// Favoritos: ativos escolhidos por voce, alem dos fixos
+const fc=document.getElementById('cotacoes');
+if(fc){const fx=document.createElement('div');fx.className='cot';fx.id='fav-extra';fc.parentNode.appendChild(fx);let dados={};
+ const desenha=()=>{const hora=new Date().toLocaleTimeString('pt-BR',{hour12:false});
+  fx.innerHTML=st.fav.map((f,i)=>{const d=dados[f.s];return '<a class="card fav" href="'+tv(f.s)+'" target="_blank" rel="noopener"><span class="xbtn" data-i="'+i+'" title="Remover">&times;</span><small>'+esc(f.n)+'</small><b>'+(d?d.preco.toLocaleString('pt-BR',{maximumFractionDigits:2}):'...')+'</b><span class="'+(d?cls(d.variacao):'')+'">'+(d?pct(d.variacao):'')+'</span><em>'+hora+' '+flag(f.n)+'</em></a>';}).join('')
+   +'<a class="card fav" id="fav-mais" href="#" style="cursor:pointer;justify-content:center"><b style="font-size:34px">+</b><small>Adicionar ativo</small></a>';};
+ const busca=async()=>{if(!st.fav.length)return;try{const l=await (await fetch('/api/favoritos?s='+encodeURIComponent(st.fav.map(f=>f.s).join(',')))).json();dados={};l.forEach(x=>{dados[x.tv]=x;});desenha();}catch(e){}};
+ fx.addEventListener('click',ev=>{const x=ev.target.closest('.xbtn');if(x){ev.preventDefault();st.fav.splice(+x.dataset.i,1);grava();desenha();return;}
+  if(ev.target.closest('#fav-mais')){ev.preventDefault();const sim=(prompt('Símbolo do TradingView (ex.: NASDAQ:AAPL, BITSTAMP:ETHUSD, FX_IDC:EURUSD)')||'').trim().toUpperCase();if(!sim)return;
+   const nome=(prompt('Nome para mostrar (deixe vazio para usar o símbolo)',sim.split(':').pop())||'').trim()||sim.split(':').pop();st.fav.push({s:sim,n:nome});grava();desenha();busca();}});
+ desenha();busca();setInterval(busca,10000);}
 })();</script>
 </body></html>`;
 
@@ -798,6 +812,19 @@ async function leituraIA(forcar) {
     return { texto: 'A IA não respondeu agora (' + (e && e.message ? e.message : 'erro de rede') + '). Tenta Atualizar leitura de novo em instantes.', hora: '' };
   }
 }
+async function cotacoesFav(simbolos) {
+  const r = await fetch('https://scanner.tradingview.com/america/scan', {
+    method: 'POST',
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbols: { tickers: simbolos, query: { types: [] } }, columns: ['close', 'change'] }),
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!r.ok) throw new Error('TradingView ' + r.status);
+  const j = await r.json();
+  const por = {}; (j.data || []).forEach(x => { por[x.s] = x.d; });
+  return simbolos.map(t => { const d = por[t];
+    return d && Number.isFinite(d[0]) ? { tv: t, preco: d[0], variacao: Number.isFinite(d[1]) ? d[1] : 0 } : null; }).filter(Boolean);
+}
 const servidor = http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/ia')) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -817,6 +844,17 @@ const servidor = http.createServer(async (req, res) => {
   if (req.url === '/icone-192.png' || req.url === '/icone-512.png') {
     res.writeHead(200, { 'Content-Type': 'image/png' });
     res.end(req.url.includes('512') ? ICONE512 : ICONE192);
+    return;
+  }
+  if (req.url.startsWith('/api/favoritos')) {
+    let lista = [];
+    try {
+      const q = new URL(req.url, 'http://x').searchParams.get('s') || '';
+      const simbolos = q.split(',').map(x => x.trim()).filter(x => /^[A-Za-z0-9_:.!&-]{1,40}$/.test(x)).slice(0, 24);
+      if (simbolos.length) lista = await cotacoesFav(simbolos);
+    } catch (e) { /* devolve lista vazia */ }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(lista));
     return;
   }
   if (req.url === '/api/cotacoes') {
