@@ -55,23 +55,24 @@ canvas.spark{width:100%;height:54px;display:block}
 #leitura-ia{font-size:15px;line-height:1.5;background:#0d1626;border:1px solid #26364d;border-radius:12px;padding:12px;margin:10px 0}
 /*EXEMPLO ORDEM*/.mock{display:none!important}#essencial{display:none!important}
 .grid{grid-template-columns:1fr 1fr!important}
-#acoes-bloco{order:1}#manchetes-bloco{order:2}#futuros-bloco{order:3}#europa-bloco{order:4}#agenda-bloco{order:5;grid-column:span 2!important}#titulos-bloco{order:6}#america-bloco{order:7}
-#nasdaq-bloco,#dxy-bloco,#principais-bloco,#metais-bloco,#cryptos-bloco,#emergentes-bloco{display:none!important}
-@media(max-width:900px){.grid{grid-template-columns:1fr!important}#agenda-bloco{grid-column:span 1!important}}
+.grid{grid-template-columns:1fr 1fr 1.25fr!important;grid-template-areas:"acoes acoes manchetes" "futuros europa agenda" "titulos america agenda"}
+#acoes-bloco{grid-area:acoes}#manchetes-bloco{grid-area:manchetes}#futuros-bloco{grid-area:futuros}#europa-bloco{grid-area:europa}#agenda-bloco{grid-area:agenda}#titulos-bloco{grid-area:titulos}#america-bloco{grid-area:america}
+#juros-bloco{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr!important;grid-template-areas:"acoes" "manchetes" "futuros" "europa" "agenda" "titulos" "america"}}
 </style></head><body>
 <header><b style="background:#333;border-radius:20px;padding:8px 18px;color:#fff">PANORAMA CHARLLES</b><span style="background:#111;border:2px solid #d8e021;border-radius:12px;padding:6px 22px;color:#d8e021;font-weight:900;font-size:28px;letter-spacing:2px">&gt;&gt;CH&lt;&lt;</span><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div class="cot" id="cotacoes"></div>
 <div class="grid">
-<section id="acoes-bloco"><h2>Ações que movem o Nasdaq — pré-mercado</h2>
+<section id="acoes-bloco"><h2>Mapa S&amp;P 500</h2>
 <p id="premercado"></p><div class="mapa" id="mapa"></div>
 <p class="pos" id="altas"></p><p class="neg" id="baixas"></p></section>
-<section id="manchetes-bloco"><h2>Manchetes</h2>
+<section id="manchetes-bloco"><h2>&gt;&gt;CH&lt;&lt; News</h2>
 <div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
-<section id="america-bloco" style="order:7"><h2>América</h2><div id="tab-america"></div></section>
+<section id="america-bloco"><h2>América</h2><div id="tab-america"></div></section>
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
-<section id="futuros-bloco"><h2>Futuros e índices</h2><div id="tab-futuros"></div></section>
-<section id="agenda-bloco"><h2>Agenda EUA — alto e médio impacto</h2>
+<section id="futuros-bloco"><h2>Futuros (CFDs)</h2><div id="tab-futuros"></div></section>
+<section id="agenda-bloco"><h2>Calendário</h2>
 <ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="420" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
 <section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
 <section id="juros-bloco" style="display:none"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
@@ -113,7 +114,9 @@ function corTile(v){const i=Math.min(Math.abs(v)/4,1);
  return v>=0?'background:rgb('+Math.round(20+10*i)+','+Math.round(83+77*i)+','+Math.round(45+30*i)+')'
             :'background:rgb('+Math.round(92+60*i)+','+Math.round(43-10*i)+','+Math.round(43-10*i)+')';}
 function renderCotacoes(lista){
- document.getElementById('cotacoes').innerHTML=lista.map(c=>
+ const fav=[['Nasdaq 100','NASDAQ_F'],['VIX','VIX'],['DXY','DXY'],['Juros 10 anos','US 10Y'],['Ouro','Ouro']];
+ const sel=fav.map(([nome,rotulo])=>{const c=lista.find(x=>x.nome===nome);return c?{...c,nome:rotulo}:null;}).filter(Boolean);
+ document.getElementById('cotacoes').innerHTML=(sel.length?sel:lista).map(c=>
   '<a class="card" href="'+tv(c.tv)+'" target="_blank" rel="noopener"><b>'+esc(c.nome)+'</b><br>'+
   c.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+' <span class="'+cls(c.variacao)+'">'+pct(c.variacao)+'</span></a>').join('');}
 async function atualizarCotacoes(){try{
@@ -124,7 +127,6 @@ async function atualizarCotacoes(){try{
 async function carregar(){try{
  const d=await (await fetch('/api/dados')).json();dados=d;
  document.getElementById('atualizado').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');
- document.getElementById('essencial-texto').textContent=d.essencial||'Sem leitura no momento.';
  renderCotacoes(d.cotacoes);renderMock(d);
  renderFiltros();renderManchetes();renderAgenda();if(window.forcarTraducao)setTimeout(window.forcarTraducao,800);
  document.getElementById('mapa').innerHTML=d.acoes.map(a=>
@@ -140,13 +142,7 @@ async function carregar(){try{
  document.getElementById('tab-europa').innerHTML=tabela(d.europa||[]);
  document.getElementById('tab-futuros').innerHTML=tabela(d.futuros||[]);
  document.getElementById('tab-america').innerHTML=tabela(d.america||[]);
- document.getElementById('tab-dxy').innerHTML=tabela(d.moedas||[]);
  document.getElementById('tab-titulos').innerHTML=tabela(d.titulos||[]);
- document.getElementById('tab-principais').innerHTML=tabela(d.acoes.slice(0,6).map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
- document.getElementById('tab-metais').innerHTML=tabela(d.metais||[]);
- document.getElementById('tab-cryptos').innerHTML=tabela(d.cryptos||[]);
- document.getElementById('tab-emergentes').innerHTML=tabela(d.emergentes||[]);
- document.getElementById('tab-nasdaq').innerHTML=tabela(d.acoes.map(a=>({nome:a.ticker,tv:'NASDAQ:'+a.ticker,preco:a.preco,variacao:a.variacao})));
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
   j.preco.toLocaleString('pt-BR',{maximumFractionDigits:2})+(j.unidade||'')+' <span class="'+cls(j.variacao)+'">'+pct(j.variacao)+'</span></b></a>').join('');
@@ -161,8 +157,7 @@ const corSalva=localStorage.getItem('panorama-cor');if(corSalva){document.getEle
 function tamanhosBlocos(){const grade=document.querySelector('.grid');let salvos={};try{salvos=JSON.parse(localStorage.getItem('panorama-tamanhos')||'{}');}catch(e){}
  [...grade.querySelectorAll('section')].forEach(b=>{const h=b.querySelector('h2');const aplicar=()=>{const t=salvos[b.id]||{};b.style.gridColumn='span '+(t.largura||1);b.style.height=t.altura?t.altura+'px':'';};
  [['L+',1,0],['L-',-1,0],['A+',0,80],['A-',0,-80]].forEach(([rot,dl,da])=>{const btn=document.createElement('button');btn.className='mover';btn.textContent=rot;btn.title='Ajustar tamanho na grade';btn.onclick=()=>{const t=salvos[b.id]||{largura:b.id==='acoes-bloco'||b.id==='agenda-bloco'?2:1,altura:b.offsetHeight};t.largura=Math.min(5,Math.max(1,(t.largura||1)+dl));t.altura=Math.max(220,(t.altura||b.offsetHeight)+da);salvos[b.id]=t;localStorage.setItem('panorama-tamanhos',JSON.stringify(salvos));aplicar();};h.appendChild(btn);});aplicar();});}
-tamanhosBlocos();
-organizarBlocos();
+try{localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');localStorage.removeItem('panorama-grade');}catch(e){}
 relogio();setInterval(relogio,30000);let histNasdaq=[];
 
 function spark(id,serie){const c=document.getElementById(id);if(!c||!serie||serie.length<2)return;const x=c.getContext('2d');
@@ -237,45 +232,7 @@ aplica();
 </script>
 
 
-<style>
-#grade-ch{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:stretch;width:100%}main{max-width:none!important;width:100%}
-#grade-ch>section,#grade-ch>.panel{position:relative!important;left:auto!important;top:auto!important;width:auto!important;min-width:0}
-.arrastando{opacity:.45;outline:2px dashed #f5820b}
-</style>
-<script>
-(function(){
-localStorage.removeItem('panorama-posicoes');
-const secs=[...document.querySelectorAll('main section, main .panel')];
-if(!secs.length)return;
-const grade=document.createElement('div');grade.id='grade-ch';
-document.querySelector('main').appendChild(grade);
-secs.forEach((el,i)=>{el.dataset.pos=el.id||('bloco'+i);grade.appendChild(el);});
-let estado={};
-try{estado=JSON.parse(localStorage.getItem('panorama-grade')||'{}');}catch(e){}
-if(estado.ordem){estado.ordem.forEach(id=>{const el=secs.find(x=>x.dataset.pos===id);if(el)grade.appendChild(el);});}
-function span(el){const v=(estado.spans||{})[el.dataset.pos]||{};return{c:v.c||3,r:v.r||1};}
-function aplica(el){const v=span(el);el.style.gridColumn='span '+v.c;el.style.gridRow='span '+v.r;el.style.height=(v.r*230)+'px';}
-secs.forEach(aplica);
-function salvar(){estado.ordem=[...grade.children].map(x=>x.dataset.pos);estado.spans={};secs.forEach(el=>estado.spans[el.dataset.pos]=span(el));localStorage.setItem('panorama-grade',JSON.stringify(estado));}
-let arrastado=null;
-secs.forEach(el=>{
- const cab=el.querySelector('h2,h3');if(cab){cab.style.cursor='move';cab.title='Arraste para trocar de lugar';}
- el.draggable=true;
- el.addEventListener('dragstart',e=>{if(cab&&!cab.contains(e.target)&&e.target!==cab){}arrastado=el;el.classList.add('arrastando');});
- el.addEventListener('dragend',()=>{el.classList.remove('arrastando');salvar();});
- el.addEventListener('dragover',e=>{e.preventDefault();if(!arrastado||arrastado===el)return;const r=el.getBoundingClientRect();const depois=(e.clientY-r.top)>r.height/2||(e.clientX-r.left)>r.width/2;grade.insertBefore(arrastado,depois?el.nextSibling:el);});
- const h=document.createElement('div');h.textContent='⤡';h.title='Arraste para aumentar ou diminuir esta caixa';
- h.style.cssText='position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;color:#8fa3ba;font-size:16px;text-align:center;z-index:50;user-select:none';
- el.appendChild(h);
- h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();el.draggable=false;const x0=e.clientX,y0=e.clientY,v0=span(el);const cw=grade.clientWidth/12;
-  function mv(ev){const v=span(el);v.c=Math.max(2,Math.min(12,v0.c+Math.round((ev.clientX-x0)/cw)));v.r=Math.max(1,Math.min(3,v0.r+Math.round((ev.clientY-y0)/230)));estado.spans=estado.spans||{};estado.spans[el.dataset.pos]=v;aplica(el);}
-  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);el.draggable=true;salvar();}
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);});
-});
-const b=[...document.querySelectorAll('button')].find(x=>/Organizar/i.test(x.textContent));
-if(b)b.addEventListener('click',()=>{localStorage.removeItem('panorama-grade');location.reload();});
-})();
-</script>
+
 
 <style>
 @keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
