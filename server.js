@@ -8,14 +8,14 @@ const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 *{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:Arial,sans-serif}
 header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px;border-bottom:3px solid #f5820b}
 header b{color:#f5820b;font-size:22px}#relogio{color:#9fb0c0;padding-top:5px}
-main{max-width:1680px;margin:auto;padding:12px}
+main{max-width:100%;margin:auto;padding:12px}
 #essencial{background:#13202e;border-left:4px solid #35d05a;border-radius:8px;padding:12px;margin-bottom:12px}
 #essencial small{color:#35d05a;font-weight:bold;letter-spacing:1px}
 .cot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .card{background:#1d2733;border-radius:8px;padding:10px 12px;color:#e6edf3;text-decoration:none;min-width:118px}
 .card:hover{outline:1px solid #f5820b}.pos{color:#35d05a}.neg{color:#ff4d4d}
 .grid{align-items:start;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#acoes-bloco{grid-column:span 2}#manchetes-bloco{grid-column:span 1}#agenda-bloco{grid-column:span 2}@media(max-width:900px){.grid{grid-template-columns:1fr}#acoes-bloco,#manchetes-bloco,#agenda-bloco{grid-column:span 1}}
-section{background:#1c1c1e;border:1px solid #333;border-radius:14px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}section h2{text-align:center}section h2:before{content:'▣ ';color:#ff3b30}.mover{float:right;background:#333;color:#fff;border:0;border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:4px}
+section{background:#1c1c1e;border:1px solid #333;border-radius:14px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}section h2{text-align:center}section h2:before{content:'▣ ';color:#ff3b30}.mover{display:none!important;float:right;background:#333;color:#fff;border:0;border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:4px}
 h2{margin:0 0 10px;font-size:18px}ul{list-style:none;margin:0;padding:0}li{margin:10px 0;line-height:1.35}
 li a{color:#e6edf3;text-decoration:none}li a:hover{color:#f5820b}small{color:#9fb0c0}
 .alto{color:#ff4d4d}.acoes{color:#35d05a}.medio{color:#f5a623}
