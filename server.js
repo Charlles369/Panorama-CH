@@ -32,7 +32,7 @@ footer{color:#9fb0c0;margin-top:16px}
 #atualizar{background:#f5820b;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
 .cab-direita{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}.skiptranslate{display:none!important}
-#manchetes{max-height:420px;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{min-height:100vh}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}body{font-family:Inter,Arial,sans-serif}.tabela{font-size:12px!important}.tabela td,.tabela th{padding:3px 5px!important}section h2{font-size:14px!important;text-align:left}
+#manchetes{max-height:560px;font-size:17px;line-height:1.5;overflow-y:auto;padding-right:6px}.tabela a{color:#fff;text-decoration:none}.tabela a:hover{color:#f5820b}section{overflow:auto;min-width:0}.zoom{background:#333;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px}@media(min-width:1000px){body{min-height:100vh}main{padding:8px}#essencial{display:none}.cot{margin-bottom:8px}.card{padding:6px 10px;min-width:104px;font-size:13px}.grid{gap:8px}section{padding:10px}#acoes-bloco,#manchetes-bloco,#agenda-bloco{height:44vh}#manchetes{max-height:32vh}section:not(#acoes-bloco):not(#manchetes-bloco):not(#agenda-bloco){height:31vh}.tabela{font-size:13px}.tabela td,.tabela th{padding:4px}h2{font-size:16px;margin-bottom:6px}footer{display:none}}body{font-family:Inter,Arial,sans-serif}.tabela{font-size:12px!important}.tabela td,.tabela th{padding:3px 5px!important}section h2{font-size:14px!important;text-align:left}
 .mock{display:grid;grid-template-columns:1.08fr .96fr .96fr;gap:10px;margin-bottom:12px}
 @media(max-width:1000px){.mock{grid-template-columns:1fr}}
 .panel{background:linear-gradient(180deg,#0a1220,#070d18);border:1px solid #26364d;border-radius:16px;padding:14px;overflow:hidden}
@@ -60,7 +60,7 @@ canvas.spark{width:100%;height:54px;display:block}
 #juros-bloco{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:1fr!important;grid-template-areas:"acoes" "manchetes" "futuros" "europa" "agenda" "titulos" "america"}}
 </style></head><body>
-<header><b style="background:#333;border-radius:20px;padding:8px 18px;color:#fff">PANORAMA CHARLLES</b><span style="background:#111;border:2px solid #d8e021;border-radius:12px;padding:6px 22px;color:#d8e021;font-weight:900;font-size:28px;letter-spacing:2px">&gt;&gt;CH&lt;&lt;</span><span class="cab-direita"><span id="relogio"></span><input type="color" id="cor-fundo" value="#1c1c1e" title="Cor das janelas" onchange="corJanelas(this.value)"><button class="zoom" onclick="zoomLetra(-1)">A-</button><button class="zoom" onclick="zoomLetra(1)">A+</button><button class="zoom" onclick="localStorage.removeItem('panorama-ordem');localStorage.removeItem('panorama-tamanhos');location.reload()">Organizar</button><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
+<header><b style="background:#333;border-radius:20px;padding:8px 18px;color:#fff">PANORAMA CHARLLES</b><span style="background:#111;border:2px solid #d8e021;border-radius:12px;padding:6px 22px;color:#d8e021;font-weight:900;font-size:28px;letter-spacing:2px">&gt;&gt;CH&lt;&lt;</span><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div class="cot" id="cotacoes"></div>
 <div class="grid">
@@ -73,7 +73,7 @@ canvas.spark{width:100%;height:54px;display:block}
 <section id="europa-bloco"><h2>Europa</h2><div id="tab-europa"></div></section>
 <section id="futuros-bloco"><h2>Futuros (CFDs)</h2><div id="tab-futuros"></div></section>
 <section id="agenda-bloco"><h2>Calendário</h2>
-<ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="420" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
+<ul id="agenda" style="display:none"></ul><iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=5&calType=week&timeZone=12&lang=12" width="100%" height="300" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe></section>
 <section id="titulos-bloco"><h2>Títulos</h2><div id="tab-titulos"></div></section>
 <section id="juros-bloco" style="display:none"><h2>Juros e volatilidade</h2><div id="juros"></div></section>
 </div>
