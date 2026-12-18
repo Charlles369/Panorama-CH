@@ -79,8 +79,9 @@ section h2{text-align:center!important;font-size:15px!important}
 #manchetes li a{color:#ff3b30!important;font-weight:700}#filtros{display:none!important}
 #futuros-bloco,#europa-bloco,#titulos-bloco,#america-bloco{overflow-y:auto!important}
 .tabela th:first-child{width:40%}
-#agenda-bloco{display:flex!important;flex-direction:column;height:auto!important;align-self:stretch}
+#agenda-bloco{display:flex!important;flex-direction:column;height:auto;align-self:stretch}
 #agenda-bloco iframe{flex:1;height:auto!important;min-height:300px;background:#fff}
+.grid>section{resize:both!important;min-width:150px;min-height:120px}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
@@ -279,6 +280,14 @@ new MutationObserver(liga).observe(cont,{childList:true});liga();
 <script>(function(){function t(){const d=new Date(),o={timeZone:'America/Sao_Paulo'},q=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v;};
 q('rel-dia',d.toLocaleDateString('pt-BR',{...o,weekday:'long'}).replace(/^./,c=>c.toUpperCase()));q('rel-hora',d.toLocaleTimeString('pt-BR',{...o,hour12:false}));q('rel-data',d.toLocaleDateString('pt-BR',o));}
 t();setInterval(t,1000);})();</script>
+<script>(function(){const K='panorama-box',g=document.querySelector('.grid');if(!g)return;
+let sv={};try{sv=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+const sec=()=>[...g.children].filter(x=>x.tagName==='SECTION');
+sec().forEach(b=>{const t=sv[b.id];if(t){if(t.w)b.style.width=t.w;if(t.h)b.style.height=t.h;}});
+document.addEventListener('mouseup',()=>{const o={};sec().forEach(b=>{if(b.style.width||b.style.height)o[b.id]={w:b.style.width,h:b.style.height};});try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}});
+const z=document.getElementById('zoom-mais'),bar=z&&z.parentNode;
+if(bar){const r=document.createElement('button');r.textContent='Restaurar';r.title='Voltar os quadrados ao tamanho original';r.style.cssText='background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer';r.onclick=()=>{sec().forEach(b=>{b.style.width='';b.style.height='';});try{localStorage.removeItem(K);}catch(e){}};bar.appendChild(r);}
+})();</script>
 </body></html>`;
 
 let cache = { quando: 0, series: {}, essencial: '', cotacoes: [], manchetes: [], agenda: [], acoes: [], juros: [], europa: [], futuros: [], america: [], moedas: [], titulos: [], principais: [], metais: [], cryptos: [], emergentes: [] };
