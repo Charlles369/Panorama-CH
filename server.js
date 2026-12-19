@@ -123,6 +123,7 @@ section h2{font-size:19px!important}
 .mt{position:absolute;box-sizing:border-box;border:1px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-decoration:none;overflow:hidden;line-height:1.15}
 .mt span{font-size:.8em}
 #mapa-modo{font-weight:400;color:#9aa4ae;font-size:12px}
+.refinfo{font-size:11px;color:#f2c200;padding:2px 8px}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
@@ -160,9 +161,21 @@ const diaB=d=>d.toLocaleDateString('pt-BR',{timeZone:TZB});
 const fmtT=t=>{if(!t)return '--';const d=new Date(t);return diaB(d)===diaB(new Date())?d.toLocaleTimeString('pt-BR',{hour12:false,timeZone:TZB}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:TZB});};
 const vivo=t=>!!t&&Date.now()-t<120000;
 const horaCls=t=>(!t||Date.now()-t>900000)?'parado':'';
-const prevP={},cong={};
+let cong={};try{cong=JSON.parse(localStorage.getItem('panorama-ref')||'{}')||{};}catch(e){cong={};}
+const prevP={},ultimo={};const salvaRef=()=>{try{localStorage.setItem('panorama-ref',JSON.stringify(cong));}catch(e){}};
 const flashCls=a=>{const p=prevP[a.tv];prevP[a.tv]=a.preco;return p===undefined||p===a.preco?'':(a.preco>p?'f-up':'f-dn');};
-document.addEventListener('click',ev=>{const c=ev.target.closest('.cong');if(!c)return;ev.preventDefault();const id=c.dataset.t;cong[id]=!cong[id];c.textContent=cong[id]?'Descongelar':'Congelar';c.classList.toggle('on',!!cong[id]);});
+const tabelaHtml=(lista,id)=>{const r=cong[id];
+ const cab='<tr><th>Ativo</th><th>Último</th><th>Var.%</th>'+(r?'<th>Ref.</th><th>Desde</th>':'')+'<th>Hora</th></tr>';
+ const linhas=lista.map(a=>{const f=flashCls(a);let extra='';
+  if(r){const ref=r.p[a.tv];if(ref){const dp=(a.preco-ref)/ref*100,pts=a.preco-ref;extra='<td>'+ref.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="'+cls(dp)+'" title="'+(pts>=0?'+':'')+pts.toLocaleString('pt-BR',{maximumFractionDigits:2})+' pontos desde a referência">'+pct(dp)+'</td>';}else extra='<td>--</td><td>--</td>';}
+  return '<tr><td>'+flag(a.nome)+' <a href="'+tv(a.tv)+'" target="_blank" rel="noopener">'+esc(a.nome)+'</a></td><td class="'+f+'">'+a.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="'+cls(a.variacao)+'">'+pct(a.variacao)+'</td>'+extra+'<td class="'+horaCls(a.t)+'">'+fmtT(a.t)+'</td></tr>';}).join('');
+ const info=r?'<div class="refinfo">Referência salva às '+fmtT(r.t)+' · "Desde" = variação após o congelamento (passe o mouse: pontos)</div>':'';
+ return info+'<table class="tabela">'+cab+linhas+'</table>';};
+const rotCong=c=>{const on=!!cong[c.dataset.t];c.textContent=on?'Descongelar':'Congelar';c.classList.toggle('on',on);c.title=on?'Remove a referência':'Salva o preço de agora como referência; a tabela continua ao vivo';};
+document.querySelectorAll('.cong').forEach(rotCong);
+document.addEventListener('click',ev=>{const c=ev.target.closest('.cong');if(!c)return;ev.preventDefault();const id=c.dataset.t;
+ if(cong[id])delete cong[id];else{const pr={};(ultimo[id]||[]).forEach(a=>{pr[a.tv]=a.preco;});cong[id]={t:Date.now(),p:pr};}
+ salvaRef();rotCong(c);const el=document.getElementById('tab-'+id);if(el&&ultimo[id])el.innerHTML=tabelaHtml(ultimo[id],id);});
 const urg=m=>m.impacto==='ALTO'||REGRAS.urgente.test(m.titulo);
 let somOn=false,notOn=false,primeiraN=true;const vistosN=new Set();
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=0.15;o.start();setTimeout(()=>{o.stop();a.close();},350);}catch(e){}}
@@ -225,8 +238,7 @@ async function carregar(){try{
  document.getElementById('altas').textContent=ord.length?'Maiores altas: '+ord.slice(0,3).map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
  document.getElementById('baixas').textContent=ord.length?'Maiores baixas: '+ord.slice(-3).reverse().map(a=>a.ticker+' '+pct(a.variacao)).join(' · '):'';
  const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- const tabela=(lista,id)=>{if(cong[id])return null;return '<table class="tabela"><tr><th>Ativo</th><th>Último</th><th>Var.%</th><th>Hora</th></tr>'+lista.map(a=>{const f=flashCls(a);return '<tr><td>'+flag(a.nome)+' <a href="'+tv(a.tv)+'" target="_blank" rel="noopener">'+esc(a.nome)+'</a></td><td class="'+f+'">'+a.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="'+cls(a.variacao)+'">'+pct(a.variacao)+'</td><td class="'+horaCls(a.t)+'">'+fmtT(a.t)+'</td></tr>';}).join('')+'</table>';};
- const poe=(id,l)=>{const h=tabela(l||[],id),el=document.getElementById('tab-'+id);if(h!==null&&el)el.innerHTML=h;};
+ const poe=(id,l)=>{ultimo[id]=l||[];const el=document.getElementById('tab-'+id);if(el)el.innerHTML=tabelaHtml(ultimo[id],id);};
  poe('europa',d.europa);poe('futuros',d.futuros);poe('america',d.america);poe('titulos',d.titulos);poe('nasdaq',d.nasdaq);poe('moedas',d.moedas);poe('principais',d.principais);poe('metais',d.metais);poe('cryptos',d.cryptos);poe('emergentes',d.emergentes);poe('asia',d.asia);poe('agricolas',d.agricolas);poe('energia',d.energia);
  document.getElementById('juros').innerHTML=d.juros.map(j=>
   '<a class="linha" href="'+tv(j.tv)+'" target="_blank" rel="noopener"><span>'+esc(j.nome)+'</span><b>'+
