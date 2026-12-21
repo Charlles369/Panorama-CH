@@ -365,7 +365,7 @@ const sec=()=>[...g.children].filter(x=>x.tagName==='SECTION');
 const zoom=()=>parseFloat(document.body.style.zoom)||1;
 const TV='https://s3.tradingview.com/external-embedding/embed-widget-';
 const TIPOS={
- grafico:{t:'Gráfico',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'advanced-chart',cfg:e=>({autosize:true,symbol:e.s,interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true})},
+ grafico:{t:'Gráfico',ask:'Qualquer ativo do TradingView, no formato BOLSA:CODIGO. Ações: NASDAQ:AAPL, NYSE:JPM, BMFBOVESPA:PETR4. Índices: SP:SPX, NASDAQ:NDX. Cripto: BITSTAMP:BTCUSD. Forex/ouro: FX:EURUSD, OANDA:XAUUSD. Depois, dentro do gráfico, você pode clicar no símbolo para trocar por qualquer outro.',def:'NASDAQ:AAPL',js:'advanced-chart',cfg:e=>({autosize:true,symbol:String(e.s||'NASDAQ:AAPL').trim().toUpperCase().replace(/\s+/g,''),interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true,hide_top_toolbar:false,hide_side_toolbar:false,withdateranges:true,details:false,calendar:false,studies:[],support_host:'https://www.tradingview.com'})},
  tecnica:{t:'Análise técnica',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
  cripto:{t:'Mapa cripto',js:'crypto-coins-heatmap',cfg:e=>({dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'})},
  forex:{t:'Mapa forex',js:'forex-heat-map',cfg:e=>({width:'100%',height:'100%',currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD','CNY'],isTransparent:true,colorTheme:'dark',locale:'br'})},
@@ -379,7 +379,14 @@ const TIPOS={
   if(!src){const p=document.createElement('p');p.style.padding='10px';p.textContent='Link não reconhecido. Use link de vídeo, live, playlist ou de canal com /channel/UC...';b.appendChild(p);return;}
   const f=document.createElement('iframe');f.src=src;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;border-radius:8px';b.appendChild(f);}},
  pagina:{t:'Página da web',ask:'Endereço do site (começando com https://). Alguns sites bloqueiam esse formato.',suf:0,esp:(e,b)=>{
-  const f=document.createElement('iframe');if(/^https?:[/][/]/i.test(e.s))f.src=e.s;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;background:#fff;border-radius:8px';b.appendChild(f);}},
+  const f=document.createElement('iframe');if(/^https?:[/][/]/i.test(e.s))f.src=e.s;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;background:#fff;border-radius:8px';f.allow='fullscreen';b.appendChild(f);
+  if(!document.getElementById('css-tela-cheia')){const cs=document.createElement('style');cs.id='css-tela-cheia';cs.textContent='section:fullscreen{background:#111!important;border-radius:0!important;padding:4px!important;border:0!important;display:flex!important;flex-direction:column;animation:none!important}section:fullscreen iframe{flex:1;min-height:0}';document.head.appendChild(cs);}
+  const h=b.querySelector('h2'),sobre={v:false};
+  const tela=()=>{if(document.fullscreenElement===b){document.exitFullscreen();return;}if(b.requestFullscreen)b.requestFullscreen().catch(()=>{});};
+  if(h){const bt=document.createElement('span');bt.className='xbtn';bt.textContent='\u26F6';bt.title='Tela cheia (F11 com o mouse sobre esta janela, Esc para sair)';bt.style.cssText='right:34px;color:#8ab4ff;font-size:18px';bt.onclick=ev=>{ev.stopPropagation();tela();};h.appendChild(bt);h.ondblclick=ev=>{if(!ev.target.closest('.xbtn'))tela();};}
+  b.addEventListener('mouseenter',()=>{sobre.v=true;});b.addEventListener('mouseleave',()=>{sobre.v=false;});
+  document.addEventListener('keydown',ev=>{if(!b.isConnected)return;if(ev.key==='F11'&&(sobre.v||document.fullscreenElement===b)){ev.preventDefault();tela();}});
+  document.addEventListener('fullscreenchange',()=>{if(!b.isConnected)return;b.style.zoom=document.fullscreenElement===b?String(1/zoom()):'';});}},
  lista:{t:'Minha lista de cotações',js:'market-quotes',ask:'Símbolos do TradingView separados por vírgula',def:'FOREXCOM:NSXUSD,FOREXCOM:SPXUSD,TVC:DXY,TVC:US10Y,OANDA:XAUUSD,BITSTAMP:BTCUSD',suf:0,cfg:e=>({width:'100%',height:'100%',symbolsGroups:[{name:'Minha lista',symbols:e.s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>({name:x}))}],showSymbolLogo:true,colorTheme:'dark',isTransparent:true,locale:'br'})},
  altas:{t:'Maiores altas e baixas',js:'hotlists',cfg:e=>({colorTheme:'dark',dateRange:'1D',exchange:'US',showChart:true,locale:'br',isTransparent:true,showSymbolLogo:true,showFloatingTooltip:false,width:'100%',height:'100%'})},
  agendatv:{t:'Calendário econômico (TradingView)',js:'events',cfg:e=>({colorTheme:'dark',isTransparent:true,locale:'br',countryFilter:'us,eu,br,gb,jp,cn',importanceFilter:'-1,0,1',width:'100%',height:'100%'})},
@@ -481,12 +488,11 @@ function reserva(){widget=true;box.style.display='none';const c=document.createE
  const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.appendChild(w);
  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';sc.async=true;
  sc.text=JSON.stringify({exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'br',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'});
- c.appendChild(sc);box.parentNode.appendChild(c);const m=document.getElementById('mapa-modo');if(m)m.textContent='(mapa do TradingView)';}
+ c.appendChild(sc);box.parentNode.appendChild(c);const m=document.getElementById('mapa-modo');if(m)m.textContent='· tempo real (TradingView)';}
 async function busca(){if(widget)return;try{const d=await (await fetch('/api/mapa')).json();
   if(d&&d.itens&&d.itens.length>=50){dados=d;falhas=0;const m=document.getElementById('mapa-modo');if(m)m.textContent='· '+(MODOS[d.modo]||'');desenha();return;}}catch(e){}
  if(++falhas>=3)reserva();}
-busca();setInterval(busca,10000);
-if(window.ResizeObserver){let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(desenha,120);}).observe(box);}
+reserva();
 })();</script>
 </body></html>`;
 
