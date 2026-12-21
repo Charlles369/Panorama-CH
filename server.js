@@ -129,7 +129,7 @@ section h2{font-size:19px!important}
 <main>
 <section id="fav-bloco"><h2>Favoritos</h2><div class="favs"><div class="card rel"><small id="rel-dia"></small><b id="rel-hora"></b><small id="rel-data"></small></div><div class="cot" id="cotacoes"></div></div></section>
 <div class="grid">
-<section id="acoes-bloco"><h2>Mapa S&amp;P500 <small id="mapa-modo"></small></h2><div style="display:none"><p id="premercado"></p><div class="mapa" id="mapa"></div><p id="altas"></p><p id="baixas"></p></div><div id="mapa-sp"></div></section>
+<section id="acoes-bloco"><h2>Mapa S&amp;P500 <small id="mapa-modo"></small> <a href="https://br.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22SPX500%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D" target="_blank" rel="noopener" style="font-size:12px;font-weight:400;color:#8ab4ff">abrir no TradingView ↗</a></h2><div style="display:none"><p id="premercado"></p><div class="mapa" id="mapa"></div><p id="altas"></p><p id="baixas"></p></div><div id="mapa-sp"></div></section>
 <section id="manchetes-bloco"><h2>News</h2>
 <div class="barra-news"><span><span class="nb" id="n-menos">-</span> <span class="nb" id="n-mais">+</span></span><span><span class="nb" id="n-not">Notificação</span> <span class="nb" id="n-som">Som</span></span></div><div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
 <section id="america-bloco"><h2><span class="cong" data-t="america">Congelar</span>América</h2><div id="tab-america"></div></section>
@@ -358,7 +358,7 @@ t();setInterval(t,1000);})();</script>
 const KS='panorama-v2',FIXO=null,g=document.querySelector('.grid');if(!g)return;
 let st=null;try{st=JSON.parse(localStorage.getItem(KS));}catch(e){}
 const novoSt=!st;if(!st)st=FIXO||{};
-st.livre=!!st.livre;st.extra=st.extra||[];st.lv=st.lv||{};st.gr=st.gr||{};st.fav=st.fav||[];st.ocultas=st.ocultas||[];
+st.livre=!!st.livre;st.extra=st.extra||[];st.lv=st.lv||{};st.gr=st.gr||{};st.fav=st.fav||[];st.ocultas=st.ocultas||[];st.ocultas=st.ocultas.filter(x=>x!=='acoes-bloco');
 if(novoSt&&!FIXO){try{const ex=JSON.parse(localStorage.getItem('panorama-extra')||'[]'),bx=JSON.parse(localStorage.getItem('panorama-box')||'{}');st.extra=ex;st.livre=localStorage.getItem('panorama-livre')==='true';if(st.livre)st.lv=bx;else st.gr=bx;}catch(e){}}
 const grava=()=>{try{localStorage.setItem(KS,JSON.stringify(st));}catch(e){}};
 const sec=()=>[...g.children].filter(x=>x.tagName==='SECTION');
@@ -368,6 +368,7 @@ const TIPOS={
  grafico:{t:'Gráfico',ask:'Qualquer ativo do TradingView, no formato BOLSA:CODIGO. Ações: NASDAQ:AAPL, NYSE:JPM, BMFBOVESPA:PETR4. Índices: SP:SPX, NASDAQ:NDX. Cripto: BITSTAMP:BTCUSD. Forex/ouro: FX:EURUSD, OANDA:XAUUSD. Depois, dentro do gráfico, você pode clicar no símbolo para trocar por qualquer outro.',def:'NASDAQ:AAPL',js:'advanced-chart',cfg:e=>({autosize:true,symbol:String(e.s||'NASDAQ:AAPL').trim().toUpperCase().replace(/\s+/g,''),interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true,hide_top_toolbar:false,hide_side_toolbar:false,withdateranges:true,details:false,calendar:false,studies:[],support_host:'https://www.tradingview.com'})},
  tecnica:{t:'Análise técnica',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
  cripto:{t:'Mapa cripto',js:'crypto-coins-heatmap',cfg:e=>({dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'})},
+ mapasp:{t:'Mapa de ações S&P500 (tempo real)',js:'stock-heatmap',cfg:e=>({exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'})},
  forex:{t:'Mapa forex',js:'forex-heat-map',cfg:e=>({width:'100%',height:'100%',currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD','CNY'],isTransparent:true,colorTheme:'dark',locale:'br'})},
  noticias:{t:'Notícias TradingView',js:'timeline',cfg:e=>({feedMode:'market',market:'stock',isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'br'})},
  notas:{t:'Notas',esp:(e,b)=>{const t=document.createElement('textarea');t.placeholder='Escreva suas notas aqui...';t.value=localStorage.getItem('panorama-nota-'+e.id)||'';t.oninput=()=>{try{localStorage.setItem('panorama-nota-'+e.id,t.value);}catch(er){}};b.appendChild(t);}},
@@ -380,9 +381,17 @@ const TIPOS={
   const f=document.createElement('iframe');f.src=src;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;border-radius:8px';b.appendChild(f);}},
  pagina:{t:'Página da web',ask:'Endereço do site (começando com https://). Alguns sites bloqueiam esse formato.',suf:0,esp:(e,b)=>{
   const f=document.createElement('iframe');if(/^https?:[/][/]/i.test(e.s))f.src=e.s;f.style.cssText='flex:1;border:0;width:100%;min-height:200px;background:#fff;border-radius:8px';f.allow='fullscreen';b.appendChild(f);
-  if(!document.getElementById('css-tela-cheia')){const cs=document.createElement('style');cs.id='css-tela-cheia';cs.textContent='section:fullscreen{background:#111!important;border-radius:0!important;padding:4px!important;border:0!important;display:flex!important;flex-direction:column;animation:none!important}section:fullscreen iframe{flex:1;min-height:0}';document.head.appendChild(cs);}
+  if(!document.getElementById('css-tela-cheia')){const cs=document.createElement('style');cs.id='css-tela-cheia';cs.textContent='section:fullscreen{background:#111!important;border-radius:0!important;padding:4px!important;border:0!important;display:flex!important;flex-direction:column;animation:none!important}section:fullscreen iframe{flex:1;min-height:0}section.tc-css{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;z-index:2147483000!important;border-radius:0!important;border:0!important;padding:4px!important;background:#111!important;display:flex!important;flex-direction:column;resize:none!important;animation:none!important}section.tc-css iframe{flex:1;min-height:0}';document.head.appendChild(cs);}
   const h=b.querySelector('h2'),sobre={v:false};
-  const tela=()=>{if(document.fullscreenElement===b){document.exitFullscreen();return;}if(b.requestFullscreen)b.requestFullscreen().catch(()=>{});};
+  const css=on=>{b.classList.toggle('tc-css',on);b.style.zoom=on?String(1/zoom()):'';};
+  let viaF11=false,recusado=false;
+  const fsNativo=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||(innerHeight>=screen.height-1&&innerWidth>=screen.width-1);}catch(er){return false;}};
+  const tela=()=>{if(b.classList.contains('tc-css')){css(false);viaF11=false;recusado=true;return;}if(document.fullscreenElement===b){document.exitFullscreen();return;}if(b.requestFullscreen)b.requestFullscreen().catch(()=>{});};
+  const checa=()=>{if(!b.isConnected||document.fullscreenElement===b)return;
+   if(!fsNativo()){recusado=false;if(viaF11){viaF11=false;css(false);}return;}
+   if(sobre.v&&!viaF11&&!recusado){viaF11=true;css(true);}};
+  window.addEventListener('resize',()=>setTimeout(checa,150));
+  try{matchMedia('(display-mode: fullscreen)').addEventListener('change',()=>setTimeout(checa,100));}catch(er){}
   if(h){const bt=document.createElement('span');bt.className='xbtn';bt.textContent='\u26F6';bt.title='Tela cheia (F11 com o mouse sobre esta janela, Esc para sair)';bt.style.cssText='right:34px;color:#8ab4ff;font-size:18px';bt.onclick=ev=>{ev.stopPropagation();tela();};h.appendChild(bt);h.ondblclick=ev=>{if(!ev.target.closest('.xbtn'))tela();};}
   b.addEventListener('mouseenter',()=>{sobre.v=true;});b.addEventListener('mouseleave',()=>{sobre.v=false;});
   document.addEventListener('keydown',ev=>{if(!b.isConnected)return;if(ev.key==='F11'&&(sobre.v||document.fullscreenElement===b)){ev.preventDefault();tela();}});
