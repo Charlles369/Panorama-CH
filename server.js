@@ -536,7 +536,7 @@ sel.addEventListener('change',()=>{try{localStorage.setItem('panorama-mapa-fonte
 box.addEventListener('click',ev=>{const h=ev.target.closest('.mh');if(!h)return;foco=foco?'':h.dataset.s;desenha();});
 volta.addEventListener('click',()=>{foco='';desenha();});
 if(window.ResizeObserver)new ResizeObserver(()=>desenha()).observe(box);
-setInterval(()=>{if(!document.hidden)busca();},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca();});
+setInterval(()=>{if(!document.hidden)busca();},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca();});
 escolhe();
 })();</script>
 </body></html>`;
@@ -925,8 +925,17 @@ async function puxarVivos(simbolos) {
   const operario = async () => { while (lotes.length && Date.now() > pausaYahoo) { try { await loteVivo(lotes.shift()); } catch (e) { /* fica o valor anterior */ } } };
   await Promise.all([operario(), operario(), operario(), operario()]);
 }
+// Via rapida: as 20 maiores do mapa aberto sao lidas na hora do pedido (no maximo 1 vez a cada 4 s).
+const vias = {};
+function topoVivo(id, simbolos) {
+  if (vias[id]) return vias[id];
+  const topo = simbolos.slice(0, 20), agora = Date.now();
+  if (agora < pausaYahoo || topo.every(s => vivos.has(s) && agora - vivos.get(s).lido < 4000)) return Promise.resolve();
+  vias[id] = loteVivo(topo).catch(() => {}).finally(() => { vias[id] = null; });
+  return vias[id];
+}
 let puxando = null;
-// As 60 maiores a cada 12 s; as demais a cada 45 s.
+// Da 21a a 60a maior a cada 12 s; as demais a cada 45 s.
 function manterVivos(simbolos) {
   if (puxando) return puxando;
   const agora = Date.now();
@@ -976,6 +985,7 @@ async function lerBase(id) {
 async function mapaAcoes(id) {
   const base = await lerBase(id);
   const sims = base.itens.map(i => simYahoo(i.t));
+  await Promise.race([topoVivo(id, sims), new Promise(r => setTimeout(r, 2500))]);
   const atualiza = manterVivos(sims);
   if (sims.filter(s => vivos.has(s)).length < sims.length / 2)
     await Promise.race([atualiza, new Promise(r => setTimeout(r, 9000))]);
