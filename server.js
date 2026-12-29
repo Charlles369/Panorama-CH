@@ -122,13 +122,14 @@ section h2{font-size:19px!important}
 .mh{position:absolute;top:0;left:0;right:0;height:15px;font-size:11px;color:#ddd;padding-left:4px;overflow:hidden;white-space:nowrap}
 .mt{position:absolute;box-sizing:border-box;border:1px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-decoration:none;overflow:hidden;line-height:1.15}
 .mt span{font-size:.8em}
+#mapa-barra{display:flex;gap:10px;align-items:center;padding:0 0 6px}#mapa-fonte{background:#1c1c1e;color:#e6edf3;border:1px solid #444;border-radius:8px;padding:5px 8px;font-size:13px}#mapa-volta{cursor:pointer;color:#8ab4ff;font-size:13px}.mh{cursor:pointer}.mh:hover{color:#f5820b}.mt.atr{opacity:.45}
 #mapa-modo{font-weight:400;color:#9aa4ae;font-size:12px}
 .refinfo{font-size:11px;color:#f2c200;padding:2px 8px}
 </style></head><body>
 <header class="topo"><h1>PANORAMA CHARLLES</h1><span class="cab-direita"><span id="relogio"></span><button id="atualizar" onclick="carregar()">Atualizar agora</button></span></header>
 <main>
 <div class="grid">
-<section id="acoes-bloco"><h2>Mapa de ações <small id="mapa-modo"></small> <a href="https://br.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22SPX500%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D" target="_blank" rel="noopener" style="font-size:12px;font-weight:400;color:#8ab4ff">abrir no TradingView ↗</a></h2><div style="display:none"><p id="premercado"></p><div class="mapa" id="mapa"></div><p id="altas"></p><p id="baixas"></p></div><div id="mapa-sp"></div></section>
+<section id="acoes-bloco"><h2>Mapa de ações <small id="mapa-modo"></small> <a href="https://br.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22SPX500%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D" target="_blank" rel="noopener" style="font-size:12px;font-weight:400;color:#8ab4ff">abrir no TradingView ↗</a></h2><div style="display:none"><p id="premercado"></p><div class="mapa" id="mapa"></div><p id="altas"></p><p id="baixas"></p></div><div id="mapa-barra"><select id="mapa-fonte" aria-label="Fonte do mapa"><option value="spx">Índice S&amp;P 500 (ao vivo)</option><option value="ndx">Índice Nasdaq-100 (ao vivo)</option><option value="tv">Outros países (TradingView, atrasado)</option></select><span id="mapa-volta" style="display:none">← Todos os setores</span></div><div id="mapa-sp" class="notranslate"></div></section>
 <section id="manchetes-bloco"><h2>News</h2>
 <div class="barra-news"><span><span class="nb" id="n-menos">-</span> <span class="nb" id="n-mais">+</span></span><span><span class="nb" id="n-not">Notificação</span> <span class="nb" id="n-som">Som</span></span></div><div class="filtros" id="filtros"></div><ul id="manchetes"></ul></section>
 <section id="america-bloco"><h2><span class="cong" data-t="america">Congelar</span>América</h2><div id="tab-america"></div></section>
@@ -366,7 +367,7 @@ const TIPOS={
  grafico:{t:'Gráfico',ask:'Qualquer ativo do TradingView, no formato BOLSA:CODIGO. Ações: NASDAQ:AAPL, NYSE:JPM, BMFBOVESPA:PETR4. Índices: SP:SPX, NASDAQ:NDX. Cripto: BITSTAMP:BTCUSD. Forex/ouro: FX:EURUSD, OANDA:XAUUSD. Depois, dentro do gráfico, você pode clicar no símbolo para trocar por qualquer outro.',def:'NASDAQ:AAPL',js:'advanced-chart',cfg:e=>({autosize:true,symbol:String(e.s||'NASDAQ:AAPL').trim().toUpperCase().replace(/\s+/g,''),interval:'5',timezone:'America/Sao_Paulo',theme:'dark',style:'1',locale:'br',allow_symbol_change:true,hide_top_toolbar:false,hide_side_toolbar:false,withdateranges:true,details:false,calendar:false,studies:[],support_host:'https://www.tradingview.com'})},
  tecnica:{t:'Análise técnica',ask:'Símbolo do TradingView (ex.: FOREXCOM:NSXUSD, BITSTAMP:BTCUSD, OANDA:XAUUSD)',def:'FOREXCOM:NSXUSD',js:'technical-analysis',cfg:e=>({interval:'5m',width:'100%',height:'100%',isTransparent:true,symbol:e.s,showIntervalTabs:true,displayMode:'single',locale:'br',colorTheme:'dark'})},
  cripto:{t:'Mapa cripto',js:'crypto-coins-heatmap',cfg:e=>({dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'})},
- mapasp:{t:'Mapa de ações (tempo real)',js:'stock-heatmap',cfg:e=>({exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'})},
+ mapasp:{t:'Mapa de ações (TradingView, atrasado)',js:'stock-heatmap',cfg:e=>({exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'br',symbolUrl:'',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'})},
  forex:{t:'Mapa forex',js:'forex-heat-map',cfg:e=>({width:'100%',height:'100%',currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD','CNY'],isTransparent:true,colorTheme:'dark',locale:'br'})},
  noticias:{t:'Notícias TradingView',js:'timeline',cfg:e=>({feedMode:'market',market:'stock',isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'br'})},
  notas:{t:'Notas',esp:(e,b)=>{const t=document.createElement('textarea');t.placeholder='Escreva suas notas aqui...';t.value=localStorage.getItem('panorama-nota-'+e.id)||'';t.oninput=()=>{try{localStorage.setItem('panorama-nota-'+e.id,t.value);}catch(er){}};b.appendChild(t);}},
@@ -438,13 +439,39 @@ sec().forEach(b=>{if(b.dataset.extra||b.id==='juros-bloco')return;const h=b.quer
   x.onclick=()=>{esconde(b,true);if(!st.ocultas.includes(b.id))st.ocultas.push(b.id);grava();altura();};h.appendChild(x);}
  if(st.ocultas.includes(b.id))esconde(b,true);});
 if(st.livre)ligaLivre();else sec().forEach(b=>{const q=st.gr[b.id];if(q){if(q.w)b.style.width=q.w;if(q.h)b.style.height=q.h;}});
-let dr=null;
-g.addEventListener('pointerdown',ev=>{const h=ev.target.closest('h2');if(!h||!g.classList.contains('livre')||ev.target.closest('.xbtn,.cong'))return;const b=h.parentNode;if(b.parentNode!==g)return;
- dr={b,x:ev.clientX,y:ev.clientY,l:b.offsetLeft,t:b.offsetTop};h.setPointerCapture(ev.pointerId);b.style.zIndex=50;ev.preventDefault();});
-g.addEventListener('pointermove',ev=>{if(!dr)return;const z=zoom(),b=dr.b;let nx=Math.max(0,dr.l+(ev.clientX-dr.x)/z),ny=Math.max(0,dr.t+(ev.clientY-dr.y)/z);sec().forEach(o=>{if(o===b||o.style.display==='none')return;[o.offsetLeft,o.offsetLeft+o.offsetWidth+6-b.offsetWidth].forEach(x=>{if(Math.abs(nx-x)<10)nx=x;});[o.offsetTop,o.offsetTop+o.offsetHeight+6-b.offsetHeight].forEach(y=>{if(Math.abs(ny-y)<10)ny=y;});});const colide=(x,y)=>sec().some(o=>o!==b&&o.style.display!=='none'&&x<o.offsetLeft+o.offsetWidth+4&&o.offsetLeft<x+b.offsetWidth+4&&y<o.offsetTop+o.offsetHeight+4&&o.offsetTop<y+b.offsetHeight+4);if(!colide(nx,ny)){b.style.left=nx+'px';b.style.top=ny+'px';}else if(!colide(nx,b.offsetTop)){b.style.left=nx+'px';}else if(!colide(b.offsetLeft,ny)){b.style.top=ny+'px';}});
-const fim=()=>{if(!dr)return;dr.b.style.zIndex='';dr=null;salva();altura();};
-g.addEventListener('pointerup',fim);g.addEventListener('pointercancel',fim);
-document.addEventListener('mouseup',()=>{if(!dr){salva();altura();}});
+// Mover: a caixa passa livre por cima das outras; ao soltar, encaixa e as outras abrem espaco (nunca sobrepoe).
+let dr=null;const VAO=6,TOL=3;
+const visiveis=()=>sec().filter(o=>o.offsetWidth>0&&o.offsetHeight>0);
+const ret=o=>({o,l:o.offsetLeft,t:o.offsetTop,w:o.offsetWidth,h:o.offsetHeight});
+const bate=(p,q)=>Math.min(p.l+p.w,q.l+q.w)-Math.max(p.l,q.l)>TOL&&Math.min(p.t+p.h,q.t+q.h)-Math.max(p.t,q.t)>TOL;
+function destino(b,x,y,outros){const w=b.offsetWidth,h=b.offsetHeight,em=(l,t)=>({o:b,l,t,w,h}),livre=(l,t)=>l>=0&&t>=0&&!outros.some(q=>bate(em(l,t),q));
+ const imaX=[x,0],imaY=[y,0];outros.forEach(q=>{imaX.push(q.l,q.l+q.w-w,q.l+q.w+VAO,q.l-VAO-w);imaY.push(q.t,q.t+q.h-h,q.t+q.h+VAO,q.t-VAO-h);});
+ const perto=(v,l,d)=>l.reduce((m,c)=>c>=0&&Math.abs(c-v)<d&&(m===null||Math.abs(c-v)<Math.abs(m-v))?c:m,null);
+ const sx=perto(x,imaX.slice(1),12),sy=perto(y,imaY.slice(1),12),gx=sx===null?x:sx,gy=sy===null?y:sy;
+ if(livre(gx,gy))return em(gx,gy);if(livre(x,y))return em(x,y);
+ let melhor=null,dist=60;imaX.forEach(cx=>{if(Math.abs(cx-x)>=dist)return;imaY.forEach(cy=>{const d=Math.hypot(cx-x,cy-y);if(d<dist&&livre(cx,cy)){dist=d;melhor=em(cx,cy);}});});
+ if(melhor)return melhor;
+ const px=perto(x,[0,...outros.map(q=>q.l)],60),py=perto(y,[0,...outros.map(q=>q.t)],60);
+ return em(px===null?x:px,py===null?y:py);}
+function acomoda(alvo,vaga){const lista=visiveis().filter(o=>o!==alvo.o).map(ret);
+ if(vaga){const area=q=>(Math.min(alvo.l+alvo.w,q.l+q.w)-Math.max(alvo.l,q.l))*(Math.min(alvo.t+alvo.h,q.t+q.h)-Math.max(alvo.t,q.t));
+  const troca=lista.filter(q=>bate(alvo,q)).sort((p,q)=>area(q)-area(p)).find(q=>{const n={...q,l:vaga.l,t:vaga.t};return !bate(n,alvo)&&!lista.some(k=>k!==q&&bate(n,k));});
+  if(troca){troca.l=vaga.l;troca.t=vaga.t;}}
+ const postos=[alvo];lista.sort((p,q)=>p.t-q.t||p.l-q.l).forEach(q=>{let c;while((c=postos.find(k=>bate(q,k))))q.t=c.t+c.h+VAO;postos.push(q);});
+ postos.forEach(q=>{if(q.l!==q.o.offsetLeft)q.o.style.left=q.l+'px';if(q.t!==q.o.offsetTop)q.o.style.top=q.t+'px';});}
+const guia=document.createElement('div');guia.style.cssText='position:absolute;display:none;border:2px dashed #f2c200;background:rgba(242,194,0,.12);border-radius:14px;z-index:49;pointer-events:none;box-sizing:border-box';g.appendChild(guia);
+function arrasta(){if(!dr)return;const z=zoom(),b=dr.b;const x=Math.max(0,dr.l+(dr.cx-dr.x+scrollX-dr.sx)/z),y=Math.max(0,dr.t+(dr.cy-dr.y+scrollY-dr.sy)/z);
+ b.style.left=x+'px';b.style.top=y+'px';dr.alvo=destino(b,x,y,dr.outros);const d=dr.alvo;
+ guia.style.left=d.l+'px';guia.style.top=d.t+'px';guia.style.width=d.w+'px';guia.style.height=d.h+'px';guia.style.display='block';}
+g.addEventListener('pointerdown',ev=>{const h=ev.target.closest('h2');if(!h||ev.button!==0||!g.classList.contains('livre')||ev.target.closest('.xbtn,.cong,a'))return;const b=h.parentNode;if(b.parentNode!==g)return;
+ dr={b,x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,sx:scrollX,sy:scrollY,l:b.offsetLeft,t:b.offsetTop,outros:visiveis().filter(o=>o!==b).map(ret),alvo:null};
+ h.setPointerCapture(ev.pointerId);b.style.zIndex=50;b.style.opacity='.8';ev.preventDefault();
+ dr.rola=setInterval(()=>{if(!dr||!dr.alvo)return;const m=70,p=dr.cy<m?dr.cy-m:dr.cy>innerHeight-m?dr.cy-innerHeight+m:0;if(p){scrollBy(0,Math.max(-30,Math.min(30,p/2)));arrasta();}},16);});
+g.addEventListener('pointermove',ev=>{if(!dr)return;dr.cx=ev.clientX;dr.cy=ev.clientY;if(!dr.alvo&&Math.hypot(dr.cx-dr.x,dr.cy-dr.y)<4)return;arrasta();});
+const fim=cancela=>{if(!dr)return;const d=dr;dr=null;clearInterval(d.rola);guia.style.display='none';d.b.style.zIndex='';d.b.style.opacity='';
+ if(d.alvo){const v=cancela?{o:d.b,l:d.l,t:d.t}:d.alvo;d.b.style.left=v.l+'px';d.b.style.top=v.t+'px';if(!cancela)acomoda(d.alvo,{l:d.l,t:d.t});}salva();altura();};
+g.addEventListener('pointerup',()=>fim(false));g.addEventListener('pointercancel',()=>fim(true));
+document.addEventListener('mouseup',()=>{if(dr)return;if(g.classList.contains('livre')){const b=visiveis().find(o=>{const q=st.lv[o.id];return q&&q.w&&(q.w!==o.style.width||q.h!==o.style.height);});if(b)acomoda(ret(b),null);}salva();altura();});
 const z=document.getElementById('zoom-mais'),bar=z&&z.parentNode;
 if(bar){
  const btn=(txt,fn)=>{const r=document.createElement('button');r.className='barra-btn';r.textContent=txt;r.onclick=fn;bar.appendChild(r);return r;};
@@ -472,7 +499,9 @@ if(fc){const fx=document.createElement('div');fx.className='cot';fx.id='fav-extr
 })();</script>
 <script>(function(){
 const box=document.getElementById('mapa-sp');if(!box)return;
-let dados=null,falhas=0,widget=false;
+let dados=null,falhas=0,foco='',caixaTV=null,pedido=0;
+const sel=document.getElementById('mapa-fonte'),volta=document.getElementById('mapa-volta'),modoEl=document.getElementById('mapa-modo');
+try{const f=localStorage.getItem('panorama-mapa-fonte');if(['spx','ndx','tv'].includes(f))sel.value=f;}catch(e){}
 const MODOS={pre:'pré-mercado ao vivo',aberto:'ao vivo',pos:'pós-mercado ao vivo',fechado:'último fechamento'};
 const cor=v=>{const i=Math.min(Math.abs(v)/3,1);return v>=0?'rgb('+Math.round(38-8*i)+','+Math.round(70+110*i)+','+Math.round(52+20*i)+')':'rgb('+Math.round(86+104*i)+','+Math.round(40-10*i)+','+Math.round(46-10*i)+')';};
 function sq(items,x,y,w,h){const R=[];const tot=items.reduce((t,i)=>t+i.v,0);if(tot<=0||w<=0||h<=0)return R;const k=w*h/tot;const a=items.map(i=>({i,a:i.v*k}));
@@ -485,21 +514,30 @@ function sq(items,x,y,w,h){const R=[];const tot=items.reduce((t,i)=>t+i.v,0);if(
  return R;}
 function desenha(){if(!dados||!dados.itens.length)return;const W=box.clientWidth,H=box.clientHeight;if(W<50||H<50)return;
  const set={};dados.itens.forEach(i=>{const q=set[i.s]=set[i.s]||{n:i.s,v:0,l:[]};q.v+=i.c;q.l.push(i);});
- const lista=Object.values(set).sort((a,b)=>b.v-a.v);let h='';
+ if(foco&&!set[foco])foco='';volta.style.display=foco?'':'none';const lista=Object.values(set).filter(s=>!foco||s.n===foco).sort((a,b)=>b.v-a.v);let h='';
  sq(lista,0,0,W,H).forEach(r=>{const s=r.i,cab=(r.h>40&&r.w>60)?15:0;
-  h+='<div class="ms" style="left:'+r.x+'px;top:'+r.y+'px;width:'+r.w+'px;height:'+r.h+'px">'+(cab?'<div class="mh">'+esc(s.n)+'</div>':'')+'</div>';
+  h+='<div class="ms" style="left:'+r.x+'px;top:'+r.y+'px;width:'+r.w+'px;height:'+r.h+'px">'+(cab?'<div class="mh" data-s="'+esc(s.n)+'" title="Clique para ver só este setor">'+esc(s.n)+' ›</div>':'')+'</div>';
   sq(s.l.sort((a,b)=>b.c-a.c).map(o=>({o,v:o.c})),r.x+1,r.y+cab+1,r.w-2,r.h-cab-2).forEach(t=>{const o=t.i.o,big=t.w>44&&t.h>26;
-   h+='<a class="mt" target="_blank" rel="noopener" href="'+tv(o.x)+'" title="'+esc(o.n)+' '+pct(o.d)+' · '+o.p+'" style="left:'+t.x+'px;top:'+t.y+'px;width:'+t.w+'px;height:'+t.h+'px;background:'+cor(o.d)+';font-size:'+Math.max(8,Math.min(26,Math.sqrt(t.w*t.h)/5))+'px">'+(big?'<b>'+esc(o.t)+'</b><span>'+pct(o.d)+'</span>':'')+'</a>';});});
+   h+='<a class="mt'+(o.a?' atr':'')+'" target="_blank" rel="noopener" href="'+tv(o.x)+'" title="'+esc(o.n)+' '+pct(o.d)+' · '+o.p+(o.a?' · preço atrasado':'')+'" style="left:'+t.x+'px;top:'+t.y+'px;width:'+t.w+'px;height:'+t.h+'px;background:'+cor(o.d)+';font-size:'+Math.max(8,Math.min(26,Math.sqrt(t.w*t.h)/5))+'px">'+(big?'<b>'+esc(o.t)+'</b><span>'+pct(o.d)+'</span>':'')+'</a>';});});
  box.innerHTML=h;}
-function reserva(){widget=true;box.style.display='none';const c=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='flex:1;min-height:340px';
+function mostraTV(on){box.style.display=on?'none':'';if(caixaTV)caixaTV.style.display=on?'':'none';if(!on||caixaTV)return;
+ const c=caixaTV=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='flex:1;min-height:340px';
  const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.appendChild(w);
  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';sc.async=true;
  sc.text=JSON.stringify({exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'br',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'});
- c.appendChild(sc);box.parentNode.appendChild(c);const m=document.getElementById('mapa-modo');if(m)m.textContent='· tempo real (TradingView)';}
-async function busca(){if(widget)return;try{const d=await (await fetch('/api/mapa')).json();
-  if(d&&d.itens&&d.itens.length>=50){dados=d;falhas=0;const m=document.getElementById('mapa-modo');if(m)m.textContent='· '+(MODOS[d.modo]||'');desenha();return;}}catch(e){}
- if(++falhas>=3)reserva();}
-reserva();
+ c.appendChild(sc);box.parentNode.appendChild(c);}
+function rotulo(d){let t;if(d.vivos<d.itens.length*0.5)t='ATRASADO: fonte ao vivo fora do ar';else t=(MODOS[d.modo]||'')+(d.hora?' · '+fmtT(d.hora):'')+(d.vivos<d.itens.length?' · '+(d.itens.length-d.vivos)+' atrasadas (apagadas)':'');
+ modoEl.textContent='· '+t+(d.aprox?' · lista aproximada':'');}
+async function busca(){const f=sel.value;if(f==='tv')return;const n=++pedido;try{const d=await (await fetch('/api/mapa?i='+f)).json();if(n!==pedido)return;
+  if(d&&d.itens&&d.itens.length>=50){dados=d;falhas=0;rotulo(d);desenha();return;}}catch(e){}
+ if(n===pedido&&++falhas>=2)modoEl.textContent='· sem atualizar agora, tentando de novo';}
+function escolhe(){const tvOn=sel.value==='tv';pedido++;foco='';dados=null;falhas=0;box.innerHTML='';volta.style.display='none';modoEl.textContent=tvOn?'· TradingView, atrasado':'· carregando';mostraTV(tvOn);busca();}
+sel.addEventListener('change',()=>{try{localStorage.setItem('panorama-mapa-fonte',sel.value);}catch(e){}escolhe();});
+box.addEventListener('click',ev=>{const h=ev.target.closest('.mh');if(!h)return;foco=foco?'':h.dataset.s;desenha();});
+volta.addEventListener('click',()=>{foco='';desenha();});
+if(window.ResizeObserver)new ResizeObserver(()=>desenha()).observe(box);
+setInterval(()=>{if(!document.hidden)busca();},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca();});
+escolhe();
 })();</script>
 </body></html>`;
 
@@ -832,8 +870,7 @@ setInterval(girarHoras, 8000);
 let aquec = 0;
 const ivAq = setInterval(() => { girarHoras(); if (++aquec >= 20) clearInterval(ivAq); }, 1500);
 
-// Mapa do S&P 500 ao vivo: as 500 maiores acoes dos EUA por valor de mercado (aprox. S&P 500),
-// com a variacao do pre-mercado / ao vivo / pos-mercado conforme o horario de Nova York.
+// Mapa de acoes: composicao pelo TradingView, precos ao vivo pelo Yahoo.
 function sessaoNY() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
   const m = (Number(p.hour) % 24) * 60 + Number(p.minute);
@@ -843,39 +880,111 @@ function sessaoNY() {
   if (m >= 960 && m < 1200) return 'pos';
   return 'fechado';
 }
-async function varrerMapa(filtro) {
+async function varrerMapa(corpo, minimo, max) {
   const r = await fetch('https://scanner.tradingview.com/america/scan', {
     method: 'POST',
     headers: { 'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      filter: filtro, options: { lang: 'en' }, markets: ['america'], symbols: { query: { types: [] }, tickers: [] },
-      columns: ['name', 'description', 'close', 'change', 'market_cap_basic', 'sector', 'premarket_change', 'postmarket_change'],
-      sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, 500],
+      options: { lang: 'en' }, markets: ['america'],
+      columns: ['name', 'description', 'close', 'change', 'market_cap_basic', 'sector'],
+      sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, max], ...corpo,
     }),
     signal: AbortSignal.timeout(12000),
   });
   if (!r.ok) throw new Error('TradingView ' + r.status);
   const j = await r.json();
-  if (!j.data || j.data.length < 100) throw new Error('mapa incompleto');
+  if (!j.data || j.data.length < minimo) throw new Error('mapa incompleto');
   return j.data;
 }
-let cacheMapa = { quando: 0, dados: null };
-async function mapaSP() {
-  if (Date.now() - cacheMapa.quando < 10000 && cacheMapa.dados) return cacheMapa.dados;
-  let data;
+
+// Acoes ao vivo: o TradingView entrega as acoes dos EUA com atraso para quem nao esta logado;
+// o Yahoo entrega na hora, ate 20 por pedido.
+const vivos = new Map();
+let pausaYahoo = 0;
+const simYahoo = t => t.replace(/[./]/g, '-');
+async function loteVivo(simbolos) {
+  const r = await fetch('https://query1.finance.yahoo.com/v8/finance/spark?symbols=' +
+    simbolos.map(encodeURIComponent).join(',') + '&range=1d&interval=1d',
+    { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(6000) });
+  if (r.status === 429) pausaYahoo = Date.now() + 60000;
+  if (!r.ok) throw new Error('Yahoo ' + r.status);
+  const j = await r.json();
+  for (const s of simbolos) {
+    const q = j[s]; if (!q) continue;
+    const fech = (q.close || []).filter(Number.isFinite).pop();
+    const p = Number.isFinite(q.fulldayPrice) ? q.fulldayPrice : fech;
+    const v = Number.isFinite(q.fulldayChangePercent) ? q.fulldayChangePercent
+      : (q.chartPreviousClose ? (p - q.chartPreviousClose) / q.chartPreviousClose * 100 : NaN);
+    const t = (q.timestamp || []).filter(Number.isFinite).pop();
+    if (Number.isFinite(p) && Number.isFinite(v)) vivos.set(s, { p, v, t: t ? t * 1000 : null, lido: Date.now() });
+  }
+}
+async function puxarVivos(simbolos) {
+  const lotes = [];
+  for (let i = 0; i < simbolos.length; i += 20) lotes.push(simbolos.slice(i, i + 20));
+  const operario = async () => { while (lotes.length && Date.now() > pausaYahoo) { try { await loteVivo(lotes.shift()); } catch (e) { /* fica o valor anterior */ } } };
+  await Promise.all([operario(), operario(), operario(), operario()]);
+}
+let puxando = null;
+// As 60 maiores a cada 12 s; as demais a cada 45 s.
+function manterVivos(simbolos) {
+  if (puxando) return puxando;
+  const agora = Date.now();
+  const falta = simbolos.filter((s, i) => { const q = vivos.get(s); return !q || agora - q.lido > (i < 60 ? 12000 : 45000); });
+  if (!falta.length) return Promise.resolve();
+  puxando = puxarVivos(falta).finally(() => { puxando = null; });
+  return puxando;
+}
+async function tabelaAcoes(itens) {
+  try { await loteVivo(itens.map(i => i[2])); } catch (e) { /* usa a reserva abaixo */ }
+  const novo = i => { const q = vivos.get(i[2]); return q && Date.now() - q.lido < 120000 ? q : null; };
+  const reserva = itens.some(i => !novo(i)) ? await tabelaTV(itens.filter(i => !novo(i))) : [];
+  return itens.map(i => { const q = novo(i);
+    if (!q) return reserva.find(x => x.tv === i[1]);
+    const e = horaAtivo.get(i[1]) || {}; e.yh = q.t; horaAtivo.set(i[1], e);
+    return { nome: i[0], tv: i[1], preco: q.p, variacao: q.v }; }).filter(Boolean);
+}
+
+const SETORES = { 'Electronic Technology': 'Tecnologia eletrônica', 'Technology Services': 'Serviços de tecnologia', 'Finance': 'Financeiro',
+  'Retail Trade': 'Comércio de varejo', 'Health Technology': 'Tecnologia em saúde', 'Health Services': 'Serviços de saúde',
+  'Consumer Durables': 'Consumo de duráveis', 'Consumer Non-Durables': 'Consumo não durável', 'Consumer Services': 'Serviços ao consumidor',
+  'Producer Manufacturing': 'Produtor manufatureiro', 'Energy Minerals': 'Minerais energéticos', 'Non-Energy Minerals': 'Minerais não energéticos',
+  'Utilities': 'Serviços públicos', 'Transportation': 'Transporte', 'Communications': 'Comunicações', 'Industrial Services': 'Serviços industriais',
+  'Process Industries': 'Indústrias de processo', 'Commercial Services': 'Serviços comerciais', 'Distribution Services': 'Serviços de distribuição', 'Miscellaneous': 'Diversos' };
+const ACAO = { left: 'type', operation: 'equal', right: 'stock' };
+const INDICES = {
+  spx: { conjunto: 'SYML:SP;SPX', minimo: 450, max: 520, reserva: { filter: [ACAO, { left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX'] }] }, qtd: 500 },
+  ndx: { conjunto: 'SYML:NASDAQ;NDX', minimo: 90, max: 110, reserva: { filter: [ACAO, { left: 'exchange', operation: 'equal', right: 'NASDAQ' }] }, qtd: 100 },
+};
+// Quem faz parte do mapa, setor e tamanho mudam devagar: relidos a cada 10 min.
+const baseMapa = {};
+async function lerBase(id) {
+  const c = baseMapa[id], I = INDICES[id];
+  if (c && Date.now() - c.quando < 600000) return c;
   try {
-    data = await varrerMapa([{ left: 'type', operation: 'equal', right: 'stock' }, { left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX'] }]);
-  } catch (e) { data = await varrerMapa([]); }
-  const modo = sessaoNY();
-  const itens = data.map(x => {
-    const d = x.d;
-    let v = d[3];
-    if (modo === 'pre' && Number.isFinite(d[6])) v = d[6];
-    else if (modo === 'pos' && Number.isFinite(d[7])) v = d[7];
-    return { t: d[0], n: d[1], x: x.s, p: d[2], d: Number.isFinite(v) ? v : 0, c: d[4], s: d[5] || 'Outros' };
-  }).filter(i => i.c > 0);
-  cacheMapa = { quando: Date.now(), dados: { modo, itens } };
-  return cacheMapa.dados;
+    let data, aprox = false;
+    try { data = await varrerMapa({ symbols: { symbolset: [I.conjunto] } }, I.minimo, I.max); }
+    catch (e) { data = await varrerMapa({ ...I.reserva, symbols: { query: { types: [] }, tickers: [] } }, I.qtd * 0.8, I.qtd); aprox = true; }
+    const porNome = new Map();
+    data.forEach(x => { const d = x.d; if (!(d[4] > 0)) return;
+      const n = { t: d[0], n: d[1], x: x.s, p: d[2], d: Number.isFinite(d[3]) ? d[3] : 0, c: d[4], s: SETORES[d[5]] || d[5] || 'Outros' };
+      const ja = porNome.get(n.n); if (!ja || n.t === 'GOOGL') porNome.set(n.n, n); });
+    baseMapa[id] = { quando: Date.now(), aprox, itens: [...porNome.values()].sort((p, q) => q.c - p.c) };
+  } catch (e) { if (!c) throw e; c.quando = Date.now() - 540000; }
+  return baseMapa[id];
+}
+async function mapaAcoes(id) {
+  const base = await lerBase(id);
+  const sims = base.itens.map(i => simYahoo(i.t));
+  const atualiza = manterVivos(sims);
+  if (sims.filter(s => vivos.has(s)).length < sims.length / 2)
+    await Promise.race([atualiza, new Promise(r => setTimeout(r, 9000))]);
+  let ao = 0, hora = 0;
+  const itens = base.itens.map(i => { const q = vivos.get(simYahoo(i.t));
+    if (!q || Date.now() - q.lido > 180000) return { ...i, a: 1 };
+    ao++; if (q.t > hora) hora = q.t;
+    return { ...i, p: q.p, d: q.v }; });
+  return { modo: sessaoNY(), aprox: base.aprox, vivos: ao, hora, itens };
 }
 
 async function agenda() {
@@ -949,7 +1058,7 @@ async function atualizar() {
 
 async function buscar() {
   const [m, a, c, ac, j, eu, fu, am, mo, ti, pr, me, cr, em, se, na, asi, agr, ene] = await Promise.allSettled([
-    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS), tabelaTV(PRINCIPAIS), tabelaTV(METAIS), tabelaTV(CRYPTOS), tabelaTV(EMERGENTES), buscarSeries(), tabelaTV(NASDAQ_T), tabelaTV(ASIA), tabelaTV(AGRICOLAS), tabelaTV(ENERGIA),
+    manchetes(), agenda(), cotacoesRapidas(), acoes(), listaYahoo(JUROS), tabelaTV(EUROPA), tabelaTV(FUTUROS), tabelaTV(AMERICA), tabelaTV(MOEDAS), tabelaTV(TITULOS), tabelaTV(PRINCIPAIS), tabelaTV(METAIS), tabelaTV(CRYPTOS), tabelaTV(EMERGENTES), buscarSeries(), tabelaAcoes(NASDAQ_T), tabelaTV(ASIA), tabelaTV(AGRICOLAS), tabelaTV(ENERGIA),
   ]);
   const pega = (r, anterior) => {
     if (r.status === 'fulfilled' && r.value.length) {
@@ -1057,9 +1166,9 @@ const servidor = http.createServer(async (req, res) => {
     res.end(JSON.stringify(lista));
     return;
   }
-  if (req.url === '/api/mapa') {
+  if (req.url.startsWith('/api/mapa')) {
     let d = { modo: 'erro', itens: [] };
-    try { d = await mapaSP(); } catch (e) { /* o cliente usa o widget do TradingView */ }
+    try { d = await mapaAcoes(req.url.includes('i=ndx') ? 'ndx' : 'spx'); } catch (e) { /* o cliente avisa que nao ha dados */ }
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(d));
     return;
